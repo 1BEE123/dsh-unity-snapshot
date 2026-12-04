@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Unity 参数快照",
+    "description": "保存、存档并一键恢复 Unity 场景对象的参数与对象引用。默认经 DSH 同源代理连接本机 Unity 编辑器桥接，保留脚本 GUID、GlobalObjectId 引用和调试好的数值；每次应用前自动备份，改代码后也能把丢掉的对象引用找回来。侧边栏「Unity 快照」打开面板。"
+  }
+}

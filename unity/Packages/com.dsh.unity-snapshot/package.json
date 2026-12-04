@@ -1,0 +1,17 @@
+{
+  "name": "com.dsh.unity-snapshot",
+  "version": "1.0.0",
+  "displayName": "DSH Unity Snapshot",
+  "description": "Local bridge and Editor tools for the DeepSeek Harness Unity parameter snapshot panel. Captures scene object parameters, component references, script GUIDs, and GlobalObjectId references, and restores them with a pre-apply backup.",
+  "unity": "2020.3",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "snapshot",
+    "editor",
+    "workflow"
+  ],
+  "author": {
+    "name": "DeepSeek Harness"
+  }
+}

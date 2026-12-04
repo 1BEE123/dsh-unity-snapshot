@@ -1,0 +1,61 @@
+{
+  "name": "dsh-unity-snapshot",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Save, archive, and one-click restore Unity scene object parameters and object references.",
+  "license": "MIT",
+  "author": "1BEE123",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/1BEE123/dsh-unity-snapshot.git"
+  },
+  "homepage": "https://github.com/1BEE123/dsh-unity-snapshot#readme",
+  "bugs": {
+    "url": "https://github.com/1BEE123/dsh-unity-snapshot/issues"
+  },
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.2.2-rc.1 <0.3.0-0"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "unity",
+    "unity3d",
+    "snapshot",
+    "editor"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "assets",
+    "unity",
+    "README.md",
+    "PUBLISHING.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  }
+}
