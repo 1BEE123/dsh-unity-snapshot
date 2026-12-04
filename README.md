@@ -20,7 +20,13 @@ DeepSeek Harness 的可视化插件：把 Unity 场景里调好的对象参数�
 
 ### 1. 安装 DSH 插件
 
-把本目录作为本地插件安装：在 DeepSeek Harness 的 **Plugins** 页面选择 **Add plugin**，指向本目录；或使用 `plugin_manager` 的 `install_bundle`。安装后侧边栏会出现 **Unity 快照**，主区域是可视化面板。
+从 GitHub 安装：
+
+```sh
+dsh plugin add https://github.com/1BEE123/dsh-unity-snapshot
+```
+
+也可以打开 [Releases](https://github.com/1BEE123/dsh-unity-snapshot/releases) 下载打包好的 `.tgz`，或在 DeepSeek Harness 的 **Plugins** 页面选择 **Add plugin** 指向本地目录。安装后侧边栏会出现 **Unity 快照**，主区域是可视化面板。
 
 ### 2. 安装 Unity 桥接
 
