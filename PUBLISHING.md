@@ -1,4 +1,4 @@
-# 发布 Unity 快照插件
+﻿# 发布 Unity 快照插件
 
 这份说明针对当前目录里的 `dsh-unity-snapshot`，按 DSH 社区插件市场的实际流程整理。两条路线可以只做一条：
 
@@ -44,11 +44,11 @@ Copy-Item -LiteralPath 'D:\解谜游戏\dsh-unity-snapshot' -Destination 'D:\解
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OWNER/dsh-unity-snapshot.git"
+    "url": "git+https://github.com/1BEE123/dsh-unity-snapshot.git"
   },
-  "homepage": "https://github.com/OWNER/dsh-unity-snapshot#readme",
+  "homepage": "https://github.com/1BEE123/dsh-unity-snapshot#readme",
   "bugs": {
-    "url": "https://github.com/OWNER/dsh-unity-snapshot/issues"
+    "url": "https://github.com/1BEE123/dsh-unity-snapshot/issues"
   },
   "engines": {
     "node": ">=20",
@@ -256,7 +256,7 @@ git init
 git add .
 git commit -m "feat: Unity parameter snapshots for DSH"
 git branch -M main
-git remote add origin https://github.com/OWNER/dsh-unity-snapshot.git
+git remote add origin https://github.com/1BEE123/dsh-unity-snapshot.git
 git push -u origin main
 git tag v1.0.0
 git push origin v1.0.0
@@ -276,27 +276,27 @@ git push origin v1.0.0
 fork 后新增**一个文件**：
 
 ```text
-data/plugins/OWNER__dsh-unity-snapshot.yml
+data/plugins/1BEE123__dsh-unity-snapshot.yml
 ```
 
 内容示例：
 
 ```yaml
-url: https://github.com/OWNER/dsh-unity-snapshot
-name: OWNER/dsh-unity-snapshot
+url: https://github.com/1BEE123/dsh-unity-snapshot
+name: 1BEE123/dsh-unity-snapshot
 category: dev
 description:
   en: Saves, archives, and restores Unity scene object parameters and object references through a local Editor bridge, with a pre-apply backup.
   zh: 通过本机 Unity 编辑器桥接保存、存档并一键恢复场景对象参数与对象引用，应用前自动备份。
-icon: https://raw.githubusercontent.com/OWNER/dsh-unity-snapshot/main/assets/icon-180.png
+icon: https://raw.githubusercontent.com/1BEE123/dsh-unity-snapshot/main/assets/icon-180.png
 ```
 
 规则要点：
 
-- 文件名必须由 `url` 推导：`OWNER__dsh-unity-snapshot.yml`。
+- 文件名必须由 `url` 推导：`1BEE123__dsh-unity-snapshot.yml`。
 - `category` 选实际分类；这个插件建议 `dev`（Development & Runtime）。
 - `description.en` 必填、单行、以句号结尾；不要写营销词，不要夸大。描述里含 `: ` 时要给 YAML 字符串加引号。
-- `name` 用 `OWNER/repo`；monorepo 才用 `OWNER/repo#subname`。
+- `name` 用 `1BEE123/repo`；monorepo 才用 `1BEE123/repo#subname`。
 - `icon` 可选，但必须是 **GitHub 托管的位图**（png/jpg/jpeg/webp），不要用 SVG；发布目录已经生成 `assets/icon-180.png`，填上面的 `icon:` 行即可。
 - `tarball` 只在没有 npm 包或无法源码安装时需要，必须是 GitHub Release 的 `.tgz`。
 - 一个 PR 最多 3 条；这个插件只提交 1 条。
@@ -361,7 +361,7 @@ icon: https://raw.githubusercontent.com/OWNER/dsh-unity-snapshot/main/assets/ico
 - [ ] `pnpm pack` + 临时 profile 安装验证。
 - [ ] `npm publish`，验证 `dist-tags.latest` 和 `dist.tarball`。
 - [ ] GitHub 仓库、`dsh-plugin` topic、Release。
-- [ ] 提交 `data/plugins/OWNER__dsh-unity-snapshot.yml` 一个文件。
+- [ ] 提交 `data/plugins/1BEE123__dsh-unity-snapshot.yml` 一个文件。
 - [ ] 合并后确认市场/Discover 可搜到，并用干净 profile 安装一次。
 
 当前这台机器没有 `git` 命令；需要先安装 Git 或 GitHub Desktop，npm 发布则需要你自己的 npm 账号和 2FA。
