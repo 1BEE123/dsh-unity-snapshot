@@ -217,12 +217,11 @@ window.__ModuleLoader__.load({
       containerGroupNode: '根分组',
       containerNoMatches: '没有匹配的对象',
       containerUnresolved: '未解析',
+      containerObjectRefs: '对象引用',
+      containerAssetRefs: '资源引用',
+      clearSearch: '清空',
       containerBackToTimeline: '返回时间线',
       containerOnlySelectedEdges: '仅选中关系',
-      graphZoomIn: '放大',
-      graphZoomOut: '缩小',
-      graphFit: '适应画布',
-      graphReset: '1:1',
     }
 
     const en = {
@@ -430,12 +429,11 @@ window.__ModuleLoader__.load({
       containerGroupNode: 'Root group',
       containerNoMatches: 'No matching objects',
       containerUnresolved: 'Unresolved',
+      containerObjectRefs: 'Object refs',
+      containerAssetRefs: 'Asset refs',
+      clearSearch: 'Clear',
       containerBackToTimeline: 'Back to timeline',
       containerOnlySelectedEdges: 'Selected only',
-      graphZoomIn: 'Zoom in',
-      graphZoomOut: 'Zoom out',
-      graphFit: 'Fit to canvas',
-      graphReset: '1:1',
     }
 
     const STYLE = `
@@ -707,6 +705,10 @@ window.__ModuleLoader__.load({
 .dsh-us-container-mode.is-active{background:var(--dsw-alias-bg-layer-3);color:var(--dsw-alias-label-primary);font-weight:600}
 .dsh-us-container-filters{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .dsh-us-search.is-compact{min-width:190px;max-width:300px;height:31px}
+.dsh-us-search-clear{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border:0;border-radius:5px;background:transparent;color:var(--dsw-alias-label-tertiary);font:inherit;font-size:15px;line-height:1;cursor:pointer}
+.dsh-us-search-clear:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}
+.dsh-us-graph-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:min(560px,calc(100vh - 160px));color:var(--dsw-alias-label-tertiary);text-align:center}
+.dsh-us-graph-empty p{margin:0;font-size:12px}
 .dsh-us-container-select{height:31px;max-width:210px;padding:0 25px 0 9px;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:11px;cursor:pointer}
 .dsh-us-container-grid-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
 .dsh-us-container-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
@@ -777,7 +779,7 @@ window.__ModuleLoader__.load({
 .dsh-us-graph-camera-btn:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}
 .dsh-us-graph-pan-hint{position:absolute;left:10px;bottom:9px;z-index:5;padding:4px 7px;border-radius:5px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 82%,transparent);color:var(--dsw-alias-label-tertiary);font-size:10px;pointer-events:none}
 .dsh-us-graph-node:focus{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:3px;border-radius:4px}
-.dsh-us-graph-label{font-size:10px;fill:var(--dsw-alias-label-secondary);pointer-events:none}
+.dsh-us-graph-label{font-size:11px;fill:var(--dsw-alias-label-secondary);pointer-events:none}
 .dsh-us-graph-count{font-size:13px;font-weight:700;fill:var(--dsw-alias-label-primary);pointer-events:none}
 .dsh-us-graph-sub{font-size:9px;fill:var(--dsw-alias-label-tertiary);pointer-events:none}
 .dsh-us-container-offline{display:flex;flex-direction:column;align-items:center;text-align:center;gap:9px;margin-top:26px;padding:34px 18px;border:1px solid var(--dsw-alias-border-l2);border-radius:14px;background:var(--dsw-alias-bg-layer-1)}
@@ -807,6 +809,20 @@ window.__ModuleLoader__.load({
 .dsh-us-script-card b{display:block;font-size:11.5px;font-weight:600;overflow-wrap:anywhere}
 .dsh-us-script-card code{display:block;margin-top:3px;color:var(--dsw-alias-label-tertiary);font-size:10.5px;overflow-wrap:anywhere}
 .dsh-us-script-card span{display:block;margin-top:2px;color:var(--dsw-alias-label-tertiary);font-size:10.5px;overflow-wrap:anywhere}
+@media (max-width:1100px){
+  .dsh-us-container-top-stats{flex-basis:100%;order:3}
+  .dsh-us-container-float-search{top:150px}
+  .dsh-us-container-stage .dsh-us-container-inspector.is-overlay{top:210px}
+}
+@media (max-width:700px){
+  .dsh-us-container-float-header{gap:6px}
+  .dsh-us-container-float-heading,.dsh-us-container-top-stats,.dsh-us-container-float-actions{padding:7px 9px}
+  .dsh-us-container-top-stats .dsh-us-container-stats span{padding:0 7px}
+  .dsh-us-container-float-search{top:220px}
+  .dsh-us-container-stage .dsh-us-container-inspector.is-overlay{top:280px;max-height:calc(100% - 340px)}
+  .dsh-us-container-graphpage .dsh-us-graph-canvas{min-height:420px}
+  .dsh-us-container-graphpage .dsh-us-graph-svg{min-height:420px}
+}
 @media (max-width:820px){
   .dsh-us-page{padding:calc(var(--dsh-frame-top-clearance,0px) + 18px) 18px 56px}
   .dsh-us-hero{flex-direction:column;gap:18px;padding:20px}
@@ -3043,9 +3059,36 @@ window.__ModuleLoader__.load({
           visible = model.nodes.filter(node => matches.has(node.id))
         }
         const visibleIds = new Set(visible.map(node => node.id))
+        const edges = model.edges
+          .filter(edge => visibleIds.has(edge.source) && visibleIds.has(edge.target))
+          .map(edge => ({ ...edge }))
+        const adjacency = new Map()
+        for (const edge of edges) {
+          if (!adjacency.has(edge.source)) adjacency.set(edge.source, [])
+          if (!adjacency.has(edge.target)) adjacency.set(edge.target, [])
+          adjacency.get(edge.source).push(edge.target)
+          adjacency.get(edge.target).push(edge.source)
+        }
+        const roots = new Set()
+        const seen = new Set()
+        for (const node of [...visible].sort((left, right) => right.degree - left.degree)) {
+          if (seen.has(node.id)) continue
+          roots.add(node.id)
+          seen.add(node.id)
+          const queue = [node.id]
+          while (queue.length > 0) {
+            const current = queue.shift()
+            for (const neighbor of adjacency.get(current) || []) {
+              if (seen.has(neighbor)) continue
+              seen.add(neighbor)
+              queue.push(neighbor)
+            }
+          }
+        }
         return {
           level: 'all',
           selectedId: null,
+          roots,
           nodes: visible.map(node => ({
             id: node.id,
             kind: 'object',
@@ -3057,11 +3100,16 @@ window.__ModuleLoader__.load({
             outDegree: node.outDegree,
             inDegree: node.inDegree,
           })),
-          edges: model.edges
-            .filter(edge => visibleIds.has(edge.source) && visibleIds.has(edge.target))
-            .map(edge => ({ ...edge })),
+          edges,
         }
       }, [model, query])
+      useEffect(() => {
+        if (!selectedId) return
+        if (!graph.nodes.some(node => node.id === selectedId)) {
+          setSelectedId(null)
+          setInspectorOpen(false)
+        }
+      }, [graph, selectedId])
       const positions = useMemo(() => layoutGraph(graph, null), [graph])
       const graphSize = useMemo(() => {
         const points = [...positions.values()]
@@ -3239,13 +3287,12 @@ window.__ModuleLoader__.load({
       const renderStats = () => h('div', { className: 'dsh-us-container-stats' },
         [{ value: model.stats.objectCount, label: t('objects') },
           { value: model.stats.componentCount, label: t('components') },
-          { value: model.stats.referenceCount, label: t('references') },
+          { value: model.stats.objectRefCount, label: t('containerObjectRefs') },
+          { value: model.stats.assetRefCount, label: t('containerAssetRefs') },
+          { value: model.stats.unresolvedCount, label: t('containerUnresolved'), warn: model.stats.unresolvedCount > 0 },
           { value: model.stats.scriptCount, label: t('scripts') },
           { value: model.stats.groupCount, label: t('containerGroups') }].map(item =>
-          h('span', { key: item.label }, h('b', null, item.value), ' ', item.label)),
-        model.stats.unresolvedCount > 0
-          ? h('span', { className: 'is-warn' }, h('b', null, model.stats.unresolvedCount), ' ', t('containerUnresolved'))
-          : null)
+          h('span', { key: item.label, className: item.warn ? 'is-warn' : undefined }, h('b', null, item.value), ' ', item.label)))
 
       const renderToolbar = () => h('div', { className: 'dsh-us-container-toolbar' },
         h('div', { className: 'dsh-us-search is-compact' },
@@ -3255,7 +3302,14 @@ window.__ModuleLoader__.load({
             onChange: event => setQuery(event.target.value),
             placeholder: t('searchObjects'),
             'aria-label': t('searchObjects'),
-          })))
+          }),
+          query ? h('button', {
+            type: 'button',
+            className: 'dsh-us-search-clear',
+            title: t('clearSearch'),
+            'aria-label': t('clearSearch'),
+            onClick: () => setQuery(''),
+          }, '×') : null))
 
       const renderGrid = () => {
         const groupsNode = filteredGroups.length === 0
@@ -3360,33 +3414,29 @@ window.__ModuleLoader__.load({
           const my = (startY + endY) / 2 + ux * curve
           return `M ${startX} ${startY} Q ${mx} ${my} ${endX} ${endY}`
         }
-        const visibleEdges = graph.edges.filter(edge => {
-          if (!onlySelectedEdges || !selectedId) return true
-          return edge.source === selectedId || edge.target === selectedId
-            || hoverNode === edge.source || hoverNode === edge.target
-        })
-        const nodeLabelVisible = (node) => graph.nodes.length <= 26 || node.id === selectedId || hoverNode === node.id || node.kind !== 'object' || node.degree >= 8
+        const visibleEdges = graph.edges
+        if (graph.nodes.length === 0) {
+          return h('div', { className: 'dsh-us-graph-empty' },
+            h(Icon, { name: 'search', size: 20 }),
+            h('p', null, t('containerNoMatches')),
+            query ? h(Button, { size: 'small', icon: 'close', onClick: () => setQuery('') }, t('clearSearch')) : null)
+        }
+        const nodeLabelVisible = (node) => graph.roots?.has(node.id) || node.id === selectedId || hoverNode === node.id || node.degree >= 8
         return h('div', { className: 'dsh-us-graph-canvas' },
           h('svg', {
-            ref: graphSvgRef,
             className: 'dsh-us-graph-svg',
             viewBox: `0 0 ${graphSize.width} ${graphSize.height}`,
             role: 'img',
             'aria-label': t('containerGraph'),
-            onPointerDown: onGraphPointerDown,
-            onPointerMove: onGraphPointerMove,
-            onPointerUp: onGraphPointerUp,
-            onPointerCancel: onGraphPointerUp,
             onDragStart: (event) => event.preventDefault(),
-            style: { touchAction: 'none' },
           },
           h('defs', null,
             h('marker', { id: 'dsh-us-graph-arrow', viewBox: '0 0 10 10', refX: '8', refY: '5', markerWidth: '6', markerHeight: '6', orient: 'auto-start-reverse' },
               h('path', { d: 'M 0 0 L 10 5 L 0 10 z', fill: 'var(--dsw-alias-label-tertiary)' })),
             h('pattern', { id: 'dsh-us-graph-dots', width: '24', height: '24', patternUnits: 'userSpaceOnUse' },
               h('circle', { cx: '1', cy: '1', r: '1', fill: 'var(--dsw-alias-border-l1)' }))),
-          h('rect', { x: 0, y: 0, width: graphSize.width, height: graphSize.height, fill: 'url(#dsh-us-graph-dots)', 'data-graph-bg': 'true' }),
-          h('g', { transform: `translate(${camera.x} ${camera.y}) scale(${camera.scale})` },
+          h('rect', { x: 0, y: 0, width: graphSize.width, height: graphSize.height, fill: 'url(#dsh-us-graph-dots)' }),
+          h('g', null,
           visibleEdges.map(edge => {
             const source = nodeById.get(edge.source)
             const color = edge.kind === 'uses'
@@ -3434,10 +3484,8 @@ window.__ModuleLoader__.load({
               onClick: () => {
                 if (node.kind === 'group') openGroup(node.groupId)
                 else if (node.kind === 'object') {
-                  centerOnNode(node.id)
                   setSelectedId(node.id)
                   setInspectorOpen(true)
-                  setGraphLevel('focus')
                 }
               },
               onKeyDown: (event) => {
@@ -3445,10 +3493,8 @@ window.__ModuleLoader__.load({
                 event.preventDefault()
                 if (node.kind === 'group') openGroup(node.groupId)
                 else if (node.kind === 'object') {
-                  centerOnNode(node.id)
                   setSelectedId(node.id)
                   setInspectorOpen(true)
-                  setGraphLevel('focus')
                 }
               },
             }
@@ -3466,15 +3512,8 @@ window.__ModuleLoader__.load({
               node.kind === 'group' ? h('text', { y: 14, textAnchor: 'middle', className: 'dsh-us-graph-sub' }, `${node.components} ${t('components')}`) : null,
               node.kind === 'object' ? h('circle', { cx: -radius * 0.55, cy: -radius * 0.55, r: 3, fill: node.color }) : null,
               nodeLabelVisible(node) ? h('text', { y: radius + 15, textAnchor: 'middle', className: 'dsh-us-graph-label' }, node.label) : null,
-              node.kind === 'script' || node.kind === 'asset' ? h('title', null, `${node.kind === 'script' ? t('containerScriptNode') : t('containerAssetNode')}: ${node.label}`) : null)
-          }))),
-          h('div', { className: 'dsh-us-graph-camera' },
-            h('div', { className: 'dsh-us-graph-zoom' },
-              h('button', { type: 'button', title: t('graphZoomIn'), 'aria-label': t('graphZoomIn'), onClick: () => zoomCamera(1.22) }, '+'),
-              h('span', null, `${Math.round(camera.scale * 100)}%`),
-              h('button', { type: 'button', title: t('graphZoomOut'), 'aria-label': t('graphZoomOut'), onClick: () => zoomCamera(0.82) }, '−')),
-            h('button', { type: 'button', className: 'dsh-us-graph-camera-btn', title: t('graphFit'), onClick: fitCamera }, t('graphFit')),
-            h('button', { type: 'button', className: 'dsh-us-graph-camera-btn', title: t('graphReset'), onClick: resetCamera }, t('graphReset'))))
+              node.kind === 'object' ? h('title', null, `${node.label} · ${node.object?.path || ''}${node.object?.primaryScriptLabel ? ` · ${node.object.primaryScriptLabel}` : ''}`) : null)
+          }))))
       }
 
       const renderInspector = (floating = false) => {
