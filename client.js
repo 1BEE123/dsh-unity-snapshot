@@ -183,7 +183,6 @@ window.__ModuleLoader__.load({
       appliedAt: '恢复于',
       containerPanel: '快照收纳',
       containerTitle: '快照收纳',
-      containerGrid: '对象网格',
       containerGraph: '关系图',
       containerCurrent: '当前快照',
       containerNoCurrent: '当前没有工作快照',
@@ -224,7 +223,6 @@ window.__ModuleLoader__.load({
       graphZoomOut: '缩小',
       graphFit: '适应画布',
       graphReset: '1:1',
-      graphPanHint: '拖动平移 · 滚轮缩放',
     }
 
     const en = {
@@ -398,7 +396,6 @@ window.__ModuleLoader__.load({
       appliedAt: 'Restored',
       containerPanel: 'Snapshot container',
       containerTitle: 'Snapshot container',
-      containerGrid: 'Object grid',
       containerGraph: 'Relation graph',
       containerCurrent: 'Current snapshot',
       containerNoCurrent: 'No current working snapshot',
@@ -439,7 +436,6 @@ window.__ModuleLoader__.load({
       graphZoomOut: 'Zoom out',
       graphFit: 'Fit to canvas',
       graphReset: '1:1',
-      graphPanHint: 'Drag to pan · wheel to zoom',
     }
 
     const STYLE = `
@@ -676,6 +672,27 @@ window.__ModuleLoader__.load({
 .dsh-us-diag-details summary{cursor:pointer;color:var(--dsw-alias-label-secondary);font-size:11.5px;font-weight:600}
 .dsh-us-container-page .dsh-us-shell{max-width:1400px}
 .dsh-us-container-page .dsh-us-header{margin-bottom:18px}
+.dsh-us-container-graphpage{padding:calc(var(--dsh-frame-top-clearance,0px) + 14px) 18px 28px}
+.dsh-us-container-stage{position:relative;min-height:calc(100vh - 92px)}
+.dsh-us-container-graph-layer{width:100%}
+.dsh-us-container-stage.is-state{display:flex;align-items:center;justify-content:center}
+.dsh-us-container-state-layer{width:100%;min-height:calc(100vh - 120px);display:flex;align-items:center;justify-content:center}
+.dsh-us-container-float-layer{position:sticky;top:0;height:0;z-index:10;pointer-events:none}
+.dsh-us-container-float-header{position:absolute;top:14px;left:14px;right:14px;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;z-index:12}
+.dsh-us-container-float-heading,.dsh-us-container-float-actions{pointer-events:auto;padding:9px 12px;border:1px solid color-mix(in srgb,var(--dsw-alias-border-l2) 80%,transparent);border-radius:11px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 82%,transparent);backdrop-filter:blur(12px);box-shadow:0 8px 28px var(--dsw-alias-bg-mask-1)}
+.dsh-us-container-float-heading .dsh-us-title{font-size:22px;line-height:1.15}
+.dsh-us-container-float-heading .dsh-us-sub{margin-top:3px;font-size:11px}
+.dsh-us-container-float-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dsh-us-container-float-panel{position:absolute;top:82px;left:14px;z-index:11;display:flex;flex-direction:column;gap:8px;width:min(720px,calc(100% - 28px));padding:10px;border:1px solid color-mix(in srgb,var(--dsw-alias-border-l2) 80%,transparent);border-radius:11px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 84%,transparent);backdrop-filter:blur(12px);box-shadow:0 8px 28px var(--dsw-alias-bg-mask-1);pointer-events:auto}
+.dsh-us-container-float-panel .dsh-us-container-stats{padding:0;border:0;background:transparent;gap:0}
+.dsh-us-container-float-panel .dsh-us-container-stats span{padding:0 10px}
+.dsh-us-container-float-panel .dsh-us-container-toolbar{margin:0}
+.dsh-us-container-float-panel .dsh-us-graph-controls{margin:0}
+.dsh-us-container-float-panel .dsh-us-graph-levels{margin-bottom:6px}
+.dsh-us-container-float-panel .dsh-us-graph-toggles{margin-bottom:0}
+.dsh-us-container-stage .dsh-us-container-inspector.is-overlay{top:132px;right:14px;width:min(300px,calc(100% - 28px));max-height:calc(100% - 210px)}
+.dsh-us-container-graphpage .dsh-us-graph-canvas{border-radius:14px}
+.dsh-us-container-graphpage .dsh-us-graph-camera{top:82px;right:14px;bottom:auto}
 .dsh-us-container-stats{display:flex;align-items:center;flex-wrap:wrap;gap:0;padding:12px 16px;border:1px solid var(--dsw-alias-border-l2);border-radius:11px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font-size:11px}
 .dsh-us-container-stats span{display:inline-flex;align-items:baseline;gap:5px;padding:0 18px;border-right:1px solid var(--dsw-alias-border-l1)}
 .dsh-us-container-stats span:first-child{padding-left:2px}
@@ -2838,34 +2855,48 @@ window.__ModuleLoader__.load({
       const links = graph.edges
         .map(edge => ({ source: indexById.get(edge.source), target: indexById.get(edge.target) }))
         .filter(link => link.source !== undefined && link.target !== undefined)
-      const focusId = selectedId || graph.selectedId
-      if (graph.level === 'focus' && focusId && indexById.has(focusId)) {
-        const center = { x: width / 2, y: height / 2 - 10 }
-        const outgoing = []
-        const incoming = []
-        const outer = []
-        for (const node of nodes) {
-          if (node.id === focusId) continue
-          const isOut = graph.edges.some(edge => edge.source === focusId && edge.target === node.id)
-          const isIn = graph.edges.some(edge => edge.target === focusId && edge.source === node.id)
-          if (isOut) outgoing.push(node.id)
-          else if (isIn) incoming.push(node.id)
-          else outer.push(node.id)
+      const rootId = selectedId || graph.selectedId
+        || [...nodes].sort((left, right) => (right.degree || 0) - (left.degree || 0))[0]?.id
+      if (rootId && indexById.has(rootId)) {
+        const adjacency = new Map()
+        for (const edge of graph.edges) {
+          if (edge.kind === 'uses') continue
+          if (!adjacency.has(edge.source)) adjacency.set(edge.source, [])
+          if (!adjacency.has(edge.target)) adjacency.set(edge.target, [])
+          adjacency.get(edge.source).push(edge.target)
+          adjacency.get(edge.target).push(edge.source)
         }
-        const placeArc = (ids, start, end, radius) => {
-          ids.forEach((id, index) => {
-            const t = ids.length === 1 ? 0.5 : index / (ids.length - 1)
-            const angle = (start + (end - start) * t) * Math.PI / 180
-            positions[indexById.get(id)] = {
-              x: center.x + Math.cos(angle) * radius,
-              y: center.y + Math.sin(angle) * radius,
+        const depthById = new Map([[rootId, 0]])
+        const queue = [rootId]
+        while (queue.length > 0) {
+          const current = queue.shift()
+          for (const neighbor of adjacency.get(current) || []) {
+            if (depthById.has(neighbor)) continue
+            depthById.set(neighbor, depthById.get(current) + 1)
+            queue.push(neighbor)
+          }
+        }
+        const maxDepth = Math.max(0, ...depthById.values())
+        const columns = new Map()
+        for (const node of nodes) {
+          const depth = depthById.get(node.id) ?? maxDepth + 1
+          if (!columns.has(depth)) columns.set(depth, [])
+          columns.get(depth).push(node)
+        }
+        const columnCount = Math.max(1, ...[...columns.values()].map(list => list.length))
+        const xGap = 238
+        const yGap = 58
+        const startY = 270
+        for (const [depth, list] of columns) {
+          list.sort((left, right) => (right.degree || 0) - (left.degree || 0))
+          const offset = ((columnCount - list.length) * yGap) / 2
+          list.forEach((node, index) => {
+            positions[indexById.get(node.id)] = {
+              x: 92 + depth * xGap,
+              y: startY + offset + index * yGap,
             }
           })
         }
-        positions[indexById.get(focusId)] = center
-        placeArc(outgoing, -62, 62, 178)
-        placeArc(incoming, 118, 242, 178)
-        placeArc(outer, -180, 180, 286)
         return new Map(nodes.map((node, index) => [node.id, positions[index]]))
       }
       const allGroups = count > 2 && nodes.every(node => node.kind === 'group')
@@ -3013,18 +3044,20 @@ window.__ModuleLoader__.load({
         hideIsolated,
       }), [model, graphLevel, groupId, selectedId, query, scriptFilter, edgeType, showScripts, showAssets, hops, reverse, hideIsolated])
       const positions = useMemo(() => layoutGraph(graph, selectedId), [graph, selectedId])
+      const graphSize = useMemo(() => {
+        const points = [...positions.values()]
+        if (points.length === 0) return { width: 1000, height: 640 }
+        return {
+          width: Math.max(1000, Math.ceil(Math.max(...points.map(point => point.x)) + 120)),
+          height: Math.max(640, Math.ceil(Math.max(...points.map(point => point.y)) + 120)),
+        }
+      }, [positions])
 
       useEffect(() => {
-        const scale = graphLevel === 'aggregate' ? 1 : 1.2
-        const focal = selectedId ? positions.get(selectedId) : null
-        setCamera({
-          scale,
-          x: 500 - (focal?.x ?? 500) * scale,
-          y: 320 - (focal?.y ?? 320) * scale,
-        })
+        setCamera({ scale: 1, x: 0, y: 0 })
       }, [mode, graphLevel, groupId])
 
-      const zoomCamera = (factor, centerX = 500, centerY = 320) => {
+      const zoomCamera = (factor, centerX = graphSize.width / 2, centerY = graphSize.height / 2) => {
         setCamera((currentCamera) => {
           const scale = Math.min(2.8, Math.max(0.4, currentCamera.scale * factor))
           const ratio = scale / currentCamera.scale
@@ -3047,28 +3080,17 @@ window.__ModuleLoader__.load({
         const minY = Math.min(...points.map(point => point.y))
         const maxY = Math.max(...points.map(point => point.y))
         const scale = Math.min(2.2, Math.max(0.4, Math.min(
-          900 / Math.max(1, maxX - minX + 150),
-          560 / Math.max(1, maxY - minY + 150),
+          (graphSize.width - 100) / Math.max(1, maxX - minX + 150),
+          (graphSize.height - 80) / Math.max(1, maxY - minY + 150),
         )))
         setCamera({
           scale,
-          x: 500 - ((minX + maxX) / 2) * scale,
-          y: 320 - ((minY + maxY) / 2) * scale,
+          x: graphSize.width / 2 - ((minX + maxX) / 2) * scale,
+          y: graphSize.height / 2 - ((minY + maxY) / 2) * scale,
         })
       }
 
       const resetCamera = () => setCamera({ scale: 1, x: 0, y: 0 })
-
-      useEffect(() => {
-        if (mode !== 'graph' || graphLevel !== 'focus' || !selectedId) return
-        const focal = positions.get(selectedId)
-        if (!focal) return
-        setCamera((currentCamera) => ({
-          scale: currentCamera.scale,
-          x: 500 - focal.x * currentCamera.scale,
-          y: 320 - focal.y * currentCamera.scale,
-        }))
-      }, [mode, graphLevel, selectedId, positions])
 
       useEffect(() => {
         const node = graphSvgRef.current
@@ -3076,8 +3098,8 @@ window.__ModuleLoader__.load({
         const onWheel = (event) => {
           event.preventDefault()
           const rect = node.getBoundingClientRect()
-          const centerX = ((event.clientX - rect.left) / Math.max(1, rect.width)) * 1000
-          const centerY = ((event.clientY - rect.top) / Math.max(1, rect.height)) * 640
+          const centerX = ((event.clientX - rect.left) / Math.max(1, rect.width)) * graphSize.width
+          const centerY = ((event.clientY - rect.top) / Math.max(1, rect.height)) * graphSize.height
           setCamera((currentCamera) => {
             const nextScale = Math.min(2.8, Math.max(0.4, currentCamera.scale * (event.deltaY > 0 ? 0.88 : 1.12)))
             const ratio = nextScale / currentCamera.scale
@@ -3109,8 +3131,8 @@ window.__ModuleLoader__.load({
         if (!drag) return
         event.preventDefault()
         const rect = event.currentTarget.getBoundingClientRect()
-        const dx = ((event.clientX - drag.startX) / Math.max(1, rect.width)) * 1000
-        const dy = ((event.clientY - drag.startY) / Math.max(1, rect.height)) * 640
+        const dx = ((event.clientX - drag.startX) / Math.max(1, rect.width)) * graphSize.width
+        const dy = ((event.clientY - drag.startY) / Math.max(1, rect.height)) * graphSize.height
         setCamera({
           scale: drag.camera.scale,
           x: drag.camera.x + dx,
@@ -3131,8 +3153,8 @@ window.__ModuleLoader__.load({
           const scale = Math.max(currentCamera.scale, 1.15)
           return {
             scale,
-            x: 500 - position.x * scale,
-            y: 320 - position.y * scale,
+            x: graphSize.width / 2 - position.x * scale,
+            y: graphSize.height / 2 - position.y * scale,
           }
         })
       }
@@ -3207,17 +3229,6 @@ window.__ModuleLoader__.load({
           : null)
 
       const renderToolbar = () => h('div', { className: 'dsh-us-container-toolbar' },
-        h('div', { className: 'dsh-us-container-modes' },
-          h('button', {
-            type: 'button',
-            className: `dsh-us-container-mode${mode === 'grid' ? ' is-active' : ''}`,
-            onClick: () => setMode('grid'),
-          }, h(Icon, { name: 'grid', size: 14 }), t('containerGrid')),
-          h('button', {
-            type: 'button',
-            className: `dsh-us-container-mode${mode === 'graph' ? ' is-active' : ''}`,
-            onClick: () => setMode('graph'),
-          }, h(Icon, { name: 'network', size: 14 }), t('containerGraph'))),
         h('div', { className: 'dsh-us-container-filters' },
           h('div', { className: 'dsh-us-search is-compact' },
             h(Icon, { name: 'search', size: 13 }),
@@ -3235,7 +3246,7 @@ window.__ModuleLoader__.load({
           },
           h('option', { value: 'all' }, t('containerScriptFilter')),
           model.scriptUsage.map(usage => h('option', { key: usage.guid, value: usage.guid }, `${usage.label} (${usage.objectCount})`))),
-          mode === 'graph' ? h('select', {
+          h('select', {
             className: 'dsh-us-container-select',
             value: edgeType,
             onChange: event => setEdgeType(event.target.value),
@@ -3243,7 +3254,7 @@ window.__ModuleLoader__.load({
           },
           h('option', { value: 'all' }, t('containerEdgeAll')),
           h('option', { value: 'object' }, t('containerEdgeObject')),
-          h('option', { value: 'asset' }, t('containerEdgeAsset'))) : null))
+          h('option', { value: 'asset' }, t('containerEdgeAsset')))))
 
       const renderGrid = () => {
         const groupsNode = filteredGroups.length === 0
@@ -3358,7 +3369,7 @@ window.__ModuleLoader__.load({
           h('svg', {
             ref: graphSvgRef,
             className: 'dsh-us-graph-svg',
-            viewBox: '0 0 1000 640',
+            viewBox: `0 0 ${graphSize.width} ${graphSize.height}`,
             role: 'img',
             'aria-label': t('containerGraph'),
             onPointerDown: onGraphPointerDown,
@@ -3373,7 +3384,7 @@ window.__ModuleLoader__.load({
               h('path', { d: 'M 0 0 L 10 5 L 0 10 z', fill: 'var(--dsw-alias-label-tertiary)' })),
             h('pattern', { id: 'dsh-us-graph-dots', width: '24', height: '24', patternUnits: 'userSpaceOnUse' },
               h('circle', { cx: '1', cy: '1', r: '1', fill: 'var(--dsw-alias-border-l1)' }))),
-          h('rect', { x: 0, y: 0, width: 1000, height: 640, fill: 'url(#dsh-us-graph-dots)', 'data-graph-bg': 'true' }),
+          h('rect', { x: 0, y: 0, width: graphSize.width, height: graphSize.height, fill: 'url(#dsh-us-graph-dots)', 'data-graph-bg': 'true' }),
           h('g', { transform: `translate(${camera.x} ${camera.y}) scale(${camera.scale})` },
           visibleEdges.map(edge => {
             const source = nodeById.get(edge.source)
@@ -3462,8 +3473,7 @@ window.__ModuleLoader__.load({
               h('span', null, `${Math.round(camera.scale * 100)}%`),
               h('button', { type: 'button', title: t('graphZoomOut'), 'aria-label': t('graphZoomOut'), onClick: () => zoomCamera(0.82) }, '−')),
             h('button', { type: 'button', className: 'dsh-us-graph-camera-btn', title: t('graphFit'), onClick: fitCamera }, t('graphFit')),
-            h('button', { type: 'button', className: 'dsh-us-graph-camera-btn', title: t('graphReset'), onClick: resetCamera }, t('graphReset'))),
-          h('div', { className: 'dsh-us-graph-pan-hint' }, t('graphPanHint')))
+            h('button', { type: 'button', className: 'dsh-us-graph-camera-btn', title: t('graphReset'), onClick: resetCamera }, t('graphReset'))))
       }
 
       const renderInspector = (floating = false) => {
@@ -3516,61 +3526,64 @@ window.__ModuleLoader__.load({
             })) : null)
       }
 
+      const renderTop = () => h('div', { className: 'dsh-us-container-float-header' },
+        h('div', { className: 'dsh-us-container-float-heading' },
+          h('h1', { className: 'dsh-us-title' }, t('containerTitle')),
+          h('div', { className: 'dsh-us-sub' },
+            current ? `${current.sceneName || current.scenePath || t('unknown')} · ${formatDate(current.updatedAt || current.createdAt)}` : t('containerNoCurrent'))),
+        h('div', { className: 'dsh-us-container-float-actions' },
+          onBack ? h(Button, { variant: 'quiet', icon: 'back', onClick: onBack }, t('containerBackToTimeline')) : null,
+          h(Button, { icon: 'refresh', onClick: refresh, loading: checking }, t('refresh')),
+          h('span', { className: `dsh-us-status${online ? '' : ' is-offline'}` },
+            h('span', { className: 'dsh-us-dot' }), online ? t('connected') : t('offline'))))
+
+      const renderState = (content) => h('div', { className: 'dsh-us-container-stage is-state' },
+        h('div', { className: 'dsh-us-container-state-layer' }, content),
+        h('div', { className: 'dsh-us-container-float-layer' }, renderTop()))
+
       const renderBody = () => {
         if (checking && !status) {
-          return h('div', { className: 'dsh-us-container-loading' }, h('span', { className: 'dsh-us-spin' }, h(Icon, { name: 'refresh', size: 16 })), t('containerLoading'))
+          return renderState(h('div', { className: 'dsh-us-container-loading' }, h('span', { className: 'dsh-us-spin' }, h(Icon, { name: 'refresh', size: 16 })), t('containerLoading')))
         }
         if (!online) {
-          return h('section', { className: 'dsh-us-container-offline' },
+          return renderState(h('section', { className: 'dsh-us-container-offline' },
             h('div', { className: 'dsh-us-container-offline-icon' }, h(Icon, { name: 'network', size: 24 })),
             h('h2', null, t('offlineTitle')),
             h('p', null, t('offlineBody')),
             h('div', { className: 'dsh-us-container-actions' },
               h(Button, { variant: 'primary', icon: 'refresh', onClick: refresh, loading: checking }, t('retry'))),
-            error ? h('details', { className: 'dsh-us-diag-details' }, h('summary', null, t('diagnostics')), h('p', null, error)) : null)
+            error ? h('details', { className: 'dsh-us-diag-details' }, h('summary', null, t('diagnostics')), h('p', null, error)) : null))
         }
         if (!current) {
-          return h(EmptyState, {
+          return renderState(h(EmptyState, {
             icon: 'archive',
             title: t('containerNoCurrent'),
             body: t('containerNoCurrentBody'),
             action: h('div', { className: 'dsh-us-container-actions' },
               h(Button, { variant: 'primary', icon: 'save', onClick: saveCurrent, loading: checking }, t('saveCurrent')),
               h(Button, { icon: 'refresh', onClick: refresh }, t('containerRefresh'))),
-          })
+          }))
         }
         if (checking && !detail) {
-          return h('div', { className: 'dsh-us-container-loading' }, h('span', { className: 'dsh-us-spin' }, h(Icon, { name: 'refresh', size: 16 })), t('containerLoading'))
+          return renderState(h('div', { className: 'dsh-us-container-loading' }, h('span', { className: 'dsh-us-spin' }, h(Icon, { name: 'refresh', size: 16 })), t('containerLoading')))
         }
         if (!detail) {
-          return h(EmptyState, { icon: 'warning', title: t('errorTitle'), body: error || t('offlineHint'), action: h(Button, { icon: 'refresh', onClick: refresh }, t('retry')) })
+          return renderState(h(EmptyState, { icon: 'warning', title: t('errorTitle'), body: error || t('offlineHint'), action: h(Button, { icon: 'refresh', onClick: refresh }, t('retry')) }))
         }
-        return h('div', null,
-          renderStats(),
-          renderToolbar(),
-          mode === 'grid'
-            ? renderGrid()
-            : h('div', null,
-              renderGraphControls(),
-              h('div', { className: 'dsh-us-container-graph-layout' },
-                h('div', { className: 'dsh-us-container-graph-main' }, renderGraph()),
-                inspectorOpen && selectedNode ? renderInspector(true) : null)))
+        return h('div', { className: 'dsh-us-container-stage' },
+          h('div', { className: 'dsh-us-container-float-layer' },
+            renderTop(),
+            h('div', { className: 'dsh-us-container-float-panel' },
+              renderStats(),
+              renderToolbar(),
+              renderGraphControls()),
+            inspectorOpen && selectedNode ? renderInspector(true) : null),
+          h('div', { className: 'dsh-us-container-graph-layer' }, renderGraph()))
       }
 
-      return h('div', { className: 'dsh-us-page dsh-us-container-page' },
+      return h('div', { className: 'dsh-us-page dsh-us-container-page dsh-us-container-graphpage' },
         h('style', null, STYLE),
-        h('div', { className: 'dsh-us-shell' },
-          h('div', { className: 'dsh-us-header' },
-            h('div', { className: 'dsh-us-heading' },
-              h('h1', { className: 'dsh-us-title' }, t('containerTitle')),
-              h('div', { className: 'dsh-us-sub' },
-                current ? `${current.sceneName || current.scenePath || t('unknown')} · ${formatDate(current.updatedAt || current.createdAt)}` : t('containerNoCurrent'))),
-            h('div', { className: 'dsh-us-header-tools' },
-              onBack ? h(Button, { variant: 'quiet', icon: 'back', onClick: onBack }, t('containerBackToTimeline')) : null,
-              h(Button, { icon: 'refresh', onClick: refresh, loading: checking }, t('refresh')),
-              h('span', { className: `dsh-us-status${online ? '' : ' is-offline'}` },
-                h('span', { className: 'dsh-us-dot' }), online ? t('connected') : t('offline')))),
-          renderBody()))
+        renderBody())
     }
 
     function PanelIcon({ size }) {
