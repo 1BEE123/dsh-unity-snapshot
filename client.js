@@ -183,7 +183,6 @@ window.__ModuleLoader__.load({
       appliedAt: '恢复于',
       containerPanel: '快照收纳',
       containerTitle: '快照收纳',
-      containerSubtitle: '当前快照的对象、组件、引用与脚本关系',
       containerGrid: '对象网格',
       containerGraph: '关系图',
       containerCurrent: '当前快照',
@@ -219,9 +218,6 @@ window.__ModuleLoader__.load({
       containerGroupNode: '根分组',
       containerNoMatches: '没有匹配的对象',
       containerUnresolved: '未解析',
-      containerClickGroup: '点击分组查看对象',
-      containerClickObject: '点击对象聚焦',
-      containerCurrentMeta: '当前快照',
       containerBackToTimeline: '返回时间线',
       containerOnlySelectedEdges: '仅选中关系',
       graphZoomIn: '放大',
@@ -402,7 +398,6 @@ window.__ModuleLoader__.load({
       appliedAt: 'Restored',
       containerPanel: 'Snapshot container',
       containerTitle: 'Snapshot container',
-      containerSubtitle: 'Objects, components, references, and scripts in the current snapshot',
       containerGrid: 'Object grid',
       containerGraph: 'Relation graph',
       containerCurrent: 'Current snapshot',
@@ -438,9 +433,6 @@ window.__ModuleLoader__.load({
       containerGroupNode: 'Root group',
       containerNoMatches: 'No matching objects',
       containerUnresolved: 'Unresolved',
-      containerClickGroup: 'Click a group to inspect objects',
-      containerClickObject: 'Click an object to focus',
-      containerCurrentMeta: 'Current snapshot',
       containerBackToTimeline: 'Back to timeline',
       containerOnlySelectedEdges: 'Selected only',
       graphZoomIn: 'Zoom in',
@@ -682,6 +674,7 @@ window.__ModuleLoader__.load({
 .dsh-us-offline-step p{margin:0;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.55}
 .dsh-us-diag-details{margin-top:18px;border:1px solid var(--dsw-alias-border-l2);border-radius:9px;background:var(--dsw-alias-bg-layer-2);padding:9px 11px}
 .dsh-us-diag-details summary{cursor:pointer;color:var(--dsw-alias-label-secondary);font-size:11.5px;font-weight:600}
+.dsh-us-container-page .dsh-us-shell{max-width:1400px}
 .dsh-us-container-page .dsh-us-header{margin-bottom:18px}
 .dsh-us-container-stats{display:flex;align-items:center;flex-wrap:wrap;gap:0;padding:12px 16px;border:1px solid var(--dsw-alias-border-l2);border-radius:11px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font-size:11px}
 .dsh-us-container-stats span{display:inline-flex;align-items:baseline;gap:5px;padding:0 18px;border-right:1px solid var(--dsw-alias-border-l1)}
@@ -735,8 +728,9 @@ window.__ModuleLoader__.load({
 .dsh-us-container-ref-target{color:var(--dsw-alias-label-tertiary);font-size:9.5px;line-height:1.4;overflow-wrap:anywhere;font-family:var(--ds-font-family-code,ui-monospace,Consolas,monospace)}
 .dsh-us-container-script{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:4px 0;font-size:10.5px}
 .dsh-us-container-script code{color:var(--dsw-alias-label-tertiary);font-size:9.5px}
-.dsh-us-container-graph-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.dsh-us-container-graph-layout{position:relative;display:block}
 .dsh-us-container-graph-main{min-width:0}
+.dsh-us-container-inspector.is-overlay{position:absolute;top:12px;right:12px;z-index:8;width:min(310px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:var(--dsw-alias-bg-overlay);box-shadow:0 16px 42px var(--dsw-alias-bg-mask-2)}
 .dsh-us-graph-controls{margin-bottom:10px}
 .dsh-us-graph-levels{display:flex;align-items:center;gap:2px;flex-wrap:wrap;border-bottom:1px solid var(--dsw-alias-border-l2);margin-bottom:8px}
 .dsh-us-graph-level{padding:7px 9px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;cursor:pointer}
@@ -754,8 +748,8 @@ window.__ModuleLoader__.load({
 .dsh-us-graph-breadcrumb button{padding:0;border:0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:10.5px;cursor:pointer}
 .dsh-us-graph-breadcrumb button:hover{color:var(--dsw-alias-brand-primary)}
 .dsh-us-graph-breadcrumb .is-current{color:var(--dsw-alias-label-primary);font-weight:600}
-.dsh-us-graph-canvas{position:relative;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1);overflow:hidden;min-height:430px}
-.dsh-us-graph-svg{display:block;width:100%;height:auto;min-height:430px;font-family:inherit;cursor:grab;touch-action:none}
+.dsh-us-graph-canvas{position:relative;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1);overflow:hidden;min-height:560px;user-select:none;-webkit-user-select:none}
+.dsh-us-graph-svg{display:block;width:100%;height:auto;min-height:560px;font-family:inherit;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .dsh-us-graph-svg:active{cursor:grabbing}
 .dsh-us-graph-camera{position:absolute;top:10px;right:10px;z-index:5;display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 20px)}
 .dsh-us-graph-zoom{display:inline-flex;align-items:center;gap:1px;padding:3px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-overlay);box-shadow:0 4px 14px var(--dsw-alias-bg-mask-1)}
@@ -2956,7 +2950,7 @@ window.__ModuleLoader__.load({
       const [detail, setDetail] = useState(null)
       const [checking, setChecking] = useState(true)
       const [error, setError] = useState(null)
-      const [mode, setMode] = useState('grid')
+      const [mode, setMode] = useState('graph')
       const [graphLevel, setGraphLevel] = useState('aggregate')
       const [groupId, setGroupId] = useState(null)
       const [selectedId, setSelectedId] = useState(null)
@@ -2972,6 +2966,7 @@ window.__ModuleLoader__.load({
       const [hoverNode, setHoverNode] = useState(null)
       const [hoverEdge, setHoverEdge] = useState(null)
       const [camera, setCamera] = useState({ scale: 1, x: 0, y: 0 })
+      const [inspectorOpen, setInspectorOpen] = useState(false)
       const dragRef = useRef(null)
       const graphSvgRef = useRef(null)
 
@@ -3099,6 +3094,7 @@ window.__ModuleLoader__.load({
 
       const onGraphPointerDown = (event) => {
         if (event.target?.dataset?.graphBg !== 'true') return
+        event.preventDefault()
         dragRef.current = {
           pointerId: event.pointerId,
           startX: event.clientX,
@@ -3111,6 +3107,7 @@ window.__ModuleLoader__.load({
       const onGraphPointerMove = (event) => {
         const drag = dragRef.current
         if (!drag) return
+        event.preventDefault()
         const rect = event.currentTarget.getBoundingClientRect()
         const dx = ((event.clientX - drag.startX) / Math.max(1, rect.width)) * 1000
         const dy = ((event.clientY - drag.startY) / Math.max(1, rect.height)) * 640
@@ -3175,6 +3172,7 @@ window.__ModuleLoader__.load({
 
       const openFocus = (id) => {
         setSelectedId(id)
+        setInspectorOpen(true)
         setMode('graph')
         setGraphLevel('focus')
       }
@@ -3188,6 +3186,7 @@ window.__ModuleLoader__.load({
         setGroupId(key)
         setGraphLevel('objects')
         setSelectedId(hubOfGroup(key))
+        setInspectorOpen(false)
       }
 
       const graphLabel = graphLevel === 'aggregate'
@@ -3282,7 +3281,7 @@ window.__ModuleLoader__.load({
           h('button', {
             type: 'button',
             className: `dsh-us-graph-level${graphLevel === 'aggregate' ? ' is-active' : ''}`,
-            onClick: () => { setGraphLevel('aggregate'); setGroupId(null); setSelectedId(null) },
+            onClick: () => { setGraphLevel('aggregate'); setGroupId(null); setSelectedId(null); setInspectorOpen(false) },
           }, t('containerAggregate')),
           h('button', {
             type: 'button',
@@ -3313,8 +3312,8 @@ window.__ModuleLoader__.load({
           graphLevel === 'focus' ? h('div', { className: 'dsh-us-hop-switch' },
             h('button', { type: 'button', className: hops === 1 ? 'is-active' : '', onClick: () => setHops(1) }, t('containerHops1')),
             h('button', { type: 'button', className: hops === 2 ? 'is-active' : '', onClick: () => setHops(2) }, t('containerHops2'))) : null),
-        h('div', { className: 'dsh-us-graph-breadcrumb' },
-          h('button', { type: 'button', onClick: () => { setGraphLevel('aggregate'); setGroupId(null); setSelectedId(null) } }, t('containerAllGroups')),
+        graphLevel === 'aggregate' ? null : h('div', { className: 'dsh-us-graph-breadcrumb' },
+          h('button', { type: 'button', onClick: () => { setGraphLevel('aggregate'); setGroupId(null); setSelectedId(null); setInspectorOpen(false) } }, t('containerAllGroups')),
           activeGroup ? h('span', null, '›') : null,
           activeGroup ? h('button', { type: 'button', onClick: () => { setGraphLevel('objects'); setSelectedId(hubOfGroup(activeGroup.key)) } }, activeGroup.name) : null,
           selectedNode ? h('span', null, '›') : null,
@@ -3344,7 +3343,10 @@ window.__ModuleLoader__.load({
           const startY = source.y + uy * sourceRadius
           const endX = target.x - ux * (targetRadius + 7)
           const endY = target.y - uy * (targetRadius + 7)
-          return `M ${startX} ${startY} L ${endX} ${endY}`
+          const curve = Math.min(28, Math.max(7, distance * 0.08))
+          const mx = (startX + endX) / 2 - uy * curve
+          const my = (startY + endY) / 2 + ux * curve
+          return `M ${startX} ${startY} Q ${mx} ${my} ${endX} ${endY}`
         }
         const visibleEdges = graph.edges.filter(edge => {
           if (!onlySelectedEdges || !selectedId) return true
@@ -3363,6 +3365,7 @@ window.__ModuleLoader__.load({
             onPointerMove: onGraphPointerMove,
             onPointerUp: onGraphPointerUp,
             onPointerCancel: onGraphPointerUp,
+            onDragStart: (event) => event.preventDefault(),
             style: { touchAction: 'none' },
           },
           h('defs', null,
@@ -3421,6 +3424,7 @@ window.__ModuleLoader__.load({
                 else if (node.kind === 'object') {
                   centerOnNode(node.id)
                   setSelectedId(node.id)
+                  setInspectorOpen(true)
                   setGraphLevel('focus')
                 }
               },
@@ -3431,6 +3435,7 @@ window.__ModuleLoader__.load({
                 else if (node.kind === 'object') {
                   centerOnNode(node.id)
                   setSelectedId(node.id)
+                  setInspectorOpen(true)
                   setGraphLevel('focus')
                 }
               },
@@ -3461,9 +3466,9 @@ window.__ModuleLoader__.load({
           h('div', { className: 'dsh-us-graph-pan-hint' }, t('graphPanHint')))
       }
 
-      const renderInspector = () => {
+      const renderInspector = (floating = false) => {
         if (!selectedNode) {
-          return h('aside', { className: 'dsh-us-container-inspector is-empty' },
+          return h('aside', { className: `dsh-us-container-inspector is-empty${floating ? ' is-overlay' : ''}` },
             h(Icon, { name: 'network', size: 20 }),
             h('p', null, t('containerSelectHint')))
         }
@@ -3477,13 +3482,12 @@ window.__ModuleLoader__.load({
               h('span', { className: 'dsh-us-container-ref-name' }, edge.properties?.[0]?.property || t('reference')),
               h('span', { className: 'dsh-us-container-ref-target' }, target?.path || target?.name || edge.target, edge.count > 1 ? ` ×${edge.count}` : ''))
           })
-        return h('aside', { className: 'dsh-us-container-inspector' },
+        return h('aside', { className: `dsh-us-container-inspector${floating ? ' is-overlay' : ''}` },
           h('div', { className: 'dsh-us-container-inspector-head' },
             h('div', null,
-              h('div', { className: 'dsh-us-container-inspector-eyebrow' }, t('containerCurrent')),
               h('h2', null, selectedNode.name),
               h('div', { className: 'dsh-us-container-path', title: selectedNode.path }, selectedNode.path)),
-            h('button', { type: 'button', className: 'dsh-us-icon-btn', title: t('close'), 'aria-label': t('close'), onClick: () => setSelectedId(null) }, h(Icon, { name: 'close', size: 15 }))),
+            h('button', { type: 'button', className: 'dsh-us-icon-btn', title: t('close'), 'aria-label': t('close'), onClick: () => { if (floating) setInspectorOpen(false); else setSelectedId(null) } }, h(Icon, { name: 'close', size: 15 }))),
           h('div', { className: 'dsh-us-container-chips' },
             h(Tag, null, `${selectedNode.componentCount} ${t('components')}`),
             h(Tag, null, `${selectedNode.outDegree} ${t('references')}`),
@@ -3550,7 +3554,7 @@ window.__ModuleLoader__.load({
               renderGraphControls(),
               h('div', { className: 'dsh-us-container-graph-layout' },
                 h('div', { className: 'dsh-us-container-graph-main' }, renderGraph()),
-                renderInspector())))
+                inspectorOpen && selectedNode ? renderInspector(true) : null)))
       }
 
       return h('div', { className: 'dsh-us-page dsh-us-container-page' },
@@ -3558,10 +3562,9 @@ window.__ModuleLoader__.load({
         h('div', { className: 'dsh-us-shell' },
           h('div', { className: 'dsh-us-header' },
             h('div', { className: 'dsh-us-heading' },
-              h('div', { className: 'dsh-us-eyebrow' }, h(Icon, { name: 'network', size: 12 }), 'CONTAINER'),
               h('h1', { className: 'dsh-us-title' }, t('containerTitle')),
-              h('div', { className: 'dsh-us-sub' }, t('containerSubtitle'),
-                current ? ` · ${current.sceneName || current.scenePath || t('unknown')} · ${formatDate(current.updatedAt || current.createdAt)}` : '')),
+              h('div', { className: 'dsh-us-sub' },
+                current ? `${current.sceneName || current.scenePath || t('unknown')} · ${formatDate(current.updatedAt || current.createdAt)}` : t('containerNoCurrent'))),
             h('div', { className: 'dsh-us-header-tools' },
               onBack ? h(Button, { variant: 'quiet', icon: 'back', onClick: onBack }, t('containerBackToTimeline')) : null,
               h(Button, { icon: 'refresh', onClick: refresh, loading: checking }, t('refresh')),
