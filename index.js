@@ -197,8 +197,8 @@ export function apply(ctx) {
       + 'Use save to write the currently tuned scene into the working snapshot, archive to keep a named version, '
       + 'apply to overwrite the current scene with a snapshot (a backup is written first), update to overwrite an '
       + 'existing archive with the current scene, delete to move an archive to trash, inspect to read full details, '
-      + 'and status/list to discover what is available. The browser panels under the Unity snapshots and Snapshot '
-      + 'container sidebar entries expose the same operations and the current snapshot graph visually. '
+      + 'and status/list to discover what is available. The Unity snapshots panel exposes the same operations '
+      + 'visually and includes a Snapshot container view for the current snapshot graph. '
       + 'Requires the Unity Editor bridge package to be installed and Unity open.',
     parameters: {
       action: {

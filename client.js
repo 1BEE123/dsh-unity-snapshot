@@ -7,7 +7,6 @@ window.__ModuleLoader__.load({
 
     const NS = 'unitySnapshot'
     const PANEL_ID = 'unity-snapshot'
-    const CONTAINER_PANEL_ID = 'unity-snapshot-container'
     const BRIDGE_KEY = 'dsh.unity-snapshot.transport.v2'
     const PROXY_BASE = '/dsh-unity-snapshot'
     const DIRECT_BRIDGE = 'http://127.0.0.1:17777'
@@ -223,6 +222,8 @@ window.__ModuleLoader__.load({
       containerClickGroup: '点击分组查看对象',
       containerClickObject: '点击对象聚焦',
       containerCurrentMeta: '当前快照',
+      containerBackToTimeline: '返回时间线',
+      containerOnlySelectedEdges: '仅选中关系',
     }
 
     const en = {
@@ -435,6 +436,8 @@ window.__ModuleLoader__.load({
       containerClickGroup: 'Click a group to inspect objects',
       containerClickObject: 'Click an object to focus',
       containerCurrentMeta: 'Current snapshot',
+      containerBackToTimeline: 'Back to timeline',
+      containerOnlySelectedEdges: 'Selected only',
     }
 
     const STYLE = `
@@ -1161,6 +1164,9 @@ window.__ModuleLoader__.load({
             h('rect', { key: 'd', x: 13, y: 13, width: 7, height: 7, rx: 1.5 }),
           ]
           break
+        case 'back':
+          children = [h('path', { key: 'a', d: 'm15 18-6-6 6-6' })]
+          break
         case 'more':
           children = [
             h('circle', { key: 'a', cx: 5, cy: 12, r: 1.4, fill: 'currentColor', stroke: 'none' }),
@@ -1581,6 +1587,7 @@ window.__ModuleLoader__.load({
       const [pins, setPins] = useState(loadPins)
       const [lastApply, setLastApply] = useState({})
       const [detailTab, setDetailTab] = useState('overview')
+      const [viewMode, setViewMode] = useState('timeline')
       const detailRequestRef = useRef(0)
 
       const online = status?.online === true
@@ -1929,6 +1936,7 @@ window.__ModuleLoader__.load({
             h('span', { className: 'dsh-us-dot' }),
             h('span', null, statusLabel)),
           h(IconButton, { icon: 'refresh', label: t('refresh'), onClick: () => refresh(true), disabled: checking }),
+          h(Button, { variant: 'quiet', size: 'small', icon: 'network', onClick: () => setViewMode('container') }, t('containerPanel')),
           h(IconButton, { icon: 'settings', label: t('settings'), onClick: () => { setSettingsUrl(bridge); setModal({ type: 'settings' }) } })))
 
       const renderOffline = () => {
@@ -2361,6 +2369,10 @@ window.__ModuleLoader__.load({
         return null
       }
 
+      if (viewMode === 'container') {
+        return h(SnapshotContainerPage, { ...props, t, onBack: () => setViewMode('timeline') })
+      }
+
       return h('div', { className: 'dsh-us-page' },
         h('style', null, STYLE),
         h('div', { className: 'dsh-us-shell' },
@@ -2629,6 +2641,7 @@ window.__ModuleLoader__.load({
       let objectNodes = []
       let graphNodes = []
       let graphEdges = []
+      let focusStartId = null
 
       const matchesQuery = (node) => {
         if (!query) return true
@@ -2669,6 +2682,7 @@ window.__ModuleLoader__.load({
           if (!nodeById.has(startId)) {
             startId = [...model.nodes].sort((left, right) => right.degree - left.degree)[0]?.id
           }
+          focusStartId = startId
           const adjacency = new Map()
           for (const edge of model.edges) {
             if (!adjacency.has(edge.source)) adjacency.set(edge.source, new Set())
@@ -2784,7 +2798,7 @@ window.__ModuleLoader__.load({
         }
       }
 
-      return { nodes: graphNodes, edges: graphEdges }
+      return { nodes: graphNodes, edges: graphEdges, level, selectedId: focusStartId || options.selectedId }
     }
 
     /**
@@ -2811,6 +2825,36 @@ window.__ModuleLoader__.load({
       const links = graph.edges
         .map(edge => ({ source: indexById.get(edge.source), target: indexById.get(edge.target) }))
         .filter(link => link.source !== undefined && link.target !== undefined)
+      const focusId = selectedId || graph.selectedId
+      if (graph.level === 'focus' && focusId && indexById.has(focusId)) {
+        const center = { x: width / 2, y: height / 2 - 10 }
+        const outgoing = []
+        const incoming = []
+        const outer = []
+        for (const node of nodes) {
+          if (node.id === focusId) continue
+          const isOut = graph.edges.some(edge => edge.source === focusId && edge.target === node.id)
+          const isIn = graph.edges.some(edge => edge.target === focusId && edge.source === node.id)
+          if (isOut) outgoing.push(node.id)
+          else if (isIn) incoming.push(node.id)
+          else outer.push(node.id)
+        }
+        const placeArc = (ids, start, end, radius) => {
+          ids.forEach((id, index) => {
+            const t = ids.length === 1 ? 0.5 : index / (ids.length - 1)
+            const angle = (start + (end - start) * t) * Math.PI / 180
+            positions[indexById.get(id)] = {
+              x: center.x + Math.cos(angle) * radius,
+              y: center.y + Math.sin(angle) * radius,
+            }
+          })
+        }
+        positions[indexById.get(focusId)] = center
+        placeArc(outgoing, -62, 62, 178)
+        placeArc(incoming, 118, 242, 178)
+        placeArc(outer, -180, 180, 286)
+        return new Map(nodes.map((node, index) => [node.id, positions[index]]))
+      }
       const allGroups = count > 2 && nodes.every(node => node.kind === 'group')
       if (allGroups) {
         const columns = Math.ceil(Math.sqrt(count * 1.35))
@@ -2885,6 +2929,7 @@ window.__ModuleLoader__.load({
      */
     function SnapshotContainerPage(props) {
       const t = props.t
+      const onBack = props.onBack
       const [bridge] = useState(() => {
         try { return localStorage.getItem(BRIDGE_KEY) || DEFAULT_BRIDGE } catch { return DEFAULT_BRIDGE }
       })
@@ -2903,7 +2948,8 @@ window.__ModuleLoader__.load({
       const [showAssets, setShowAssets] = useState(false)
       const [hops, setHops] = useState(1)
       const [reverse, setReverse] = useState(true)
-      const [hideIsolated, setHideIsolated] = useState(false)
+      const [hideIsolated, setHideIsolated] = useState(true)
+      const [onlySelectedEdges, setOnlySelectedEdges] = useState(true)
       const [hoverNode, setHoverNode] = useState(null)
       const [hoverEdge, setHoverEdge] = useState(null)
 
@@ -2990,10 +3036,15 @@ window.__ModuleLoader__.load({
         setGraphLevel('focus')
       }
 
+      const hubOfGroup = (key) => {
+        const group = model.groups.find(item => item.key === key)
+        return group ? [...group.objects].sort((left, right) => right.degree - left.degree)[0]?.id || null : null
+      }
+
       const openGroup = (key) => {
         setGroupId(key)
         setGraphLevel('objects')
-        setSelectedId(null)
+        setSelectedId(hubOfGroup(key))
       }
 
       const graphLabel = graphLevel === 'aggregate'
@@ -3094,7 +3145,12 @@ window.__ModuleLoader__.load({
             type: 'button',
             className: `dsh-us-graph-level${graphLevel === 'objects' ? ' is-active' : ''}`,
             disabled: model.groups.length === 0,
-            onClick: () => { setGraphLevel('objects'); setGroupId(currentGroupId => currentGroupId || model.groups[0]?.key || null) },
+            onClick: () => {
+              const key = groupId || model.groups[0]?.key || null
+              setGraphLevel('objects')
+              setGroupId(key)
+              setSelectedId(hubOfGroup(key))
+            },
           }, t('containerObjectsLevel')),
           h('button', {
             type: 'button',
@@ -3110,13 +3166,14 @@ window.__ModuleLoader__.load({
           h('button', { type: 'button', className: `dsh-us-container-toggle${showAssets ? ' is-on' : ''}`, 'aria-pressed': showAssets, onClick: () => setShowAssets(value => !value) }, t('containerShowAssets')),
           h('button', { type: 'button', className: `dsh-us-container-toggle${reverse ? ' is-on' : ''}`, 'aria-pressed': reverse, onClick: () => setReverse(value => !value) }, t('containerReverse')),
           h('button', { type: 'button', className: `dsh-us-container-toggle${hideIsolated ? ' is-on' : ''}`, 'aria-pressed': hideIsolated, onClick: () => setHideIsolated(value => !value) }, t('containerHideIsolated')),
+          h('button', { type: 'button', className: `dsh-us-container-toggle${onlySelectedEdges ? ' is-on' : ''}`, 'aria-pressed': onlySelectedEdges, onClick: () => setOnlySelectedEdges(value => !value) }, t('containerOnlySelectedEdges')),
           graphLevel === 'focus' ? h('div', { className: 'dsh-us-hop-switch' },
             h('button', { type: 'button', className: hops === 1 ? 'is-active' : '', onClick: () => setHops(1) }, t('containerHops1')),
             h('button', { type: 'button', className: hops === 2 ? 'is-active' : '', onClick: () => setHops(2) }, t('containerHops2'))) : null),
         h('div', { className: 'dsh-us-graph-breadcrumb' },
           h('button', { type: 'button', onClick: () => { setGraphLevel('aggregate'); setGroupId(null); setSelectedId(null) } }, t('containerAllGroups')),
           activeGroup ? h('span', null, '›') : null,
-          activeGroup ? h('button', { type: 'button', onClick: () => { setGraphLevel('objects'); setSelectedId(null) } }, activeGroup.name) : null,
+          activeGroup ? h('button', { type: 'button', onClick: () => { setGraphLevel('objects'); setSelectedId(hubOfGroup(activeGroup.key)) } }, activeGroup.name) : null,
           selectedNode ? h('span', null, '›') : null,
           selectedNode ? h('span', { className: 'is-current' }, selectedNode.name) : null))
 
@@ -3144,11 +3201,13 @@ window.__ModuleLoader__.load({
           const startY = source.y + uy * sourceRadius
           const endX = target.x - ux * (targetRadius + 7)
           const endY = target.y - uy * (targetRadius + 7)
-          const curve = Math.min(60, distance * 0.18)
-          const mx = (startX + endX) / 2 - uy * curve
-          const my = (startY + endY) / 2 + ux * curve
-          return `M ${startX} ${startY} Q ${mx} ${my} ${endX} ${endY}`
+          return `M ${startX} ${startY} L ${endX} ${endY}`
         }
+        const visibleEdges = graph.edges.filter(edge => {
+          if (!onlySelectedEdges || !selectedId) return true
+          return edge.source === selectedId || edge.target === selectedId
+            || hoverNode === edge.source || hoverNode === edge.target
+        })
         const nodeLabelVisible = (node) => graph.nodes.length <= 26 || node.id === selectedId || hoverNode === node.id || node.kind !== 'object' || node.degree >= 8
         return h('div', { className: 'dsh-us-graph-canvas' },
           h('svg', {
@@ -3163,7 +3222,7 @@ window.__ModuleLoader__.load({
             h('pattern', { id: 'dsh-us-graph-dots', width: '24', height: '24', patternUnits: 'userSpaceOnUse' },
               h('circle', { cx: '1', cy: '1', r: '1', fill: 'var(--dsw-alias-border-l1)' }))),
           h('rect', { x: 0, y: 0, width: 1000, height: 640, fill: 'url(#dsh-us-graph-dots)' }),
-          graph.edges.map(edge => {
+          visibleEdges.map(edge => {
             const source = nodeById.get(edge.source)
             const color = edge.kind === 'uses'
               ? (source?.color || CONTAINER_COLORS[1])
@@ -3171,14 +3230,16 @@ window.__ModuleLoader__.load({
                 ? 'var(--dsw-alias-state-business-primary)'
                 : (source?.color || 'var(--dsw-alias-brand-primary)')
             const active = hoverEdge === edge.id
+            const touchesSelected = selectedId !== null && (edge.source === selectedId || edge.target === selectedId)
+            const dimmed = hoverNode && edge.source !== hoverNode && edge.target !== hoverNode
             return h('path', {
               key: edge.id,
               d: edgePath(edge),
               fill: 'none',
               stroke: color,
-              strokeWidth: active ? 3 : edge.kind === 'uses' ? 1.2 : 1.7,
+              strokeWidth: active ? 2.8 : touchesSelected ? 2 : 1.1,
               strokeDasharray: edge.kind === 'uses' ? '5 5' : undefined,
-              opacity: hoverNode && edge.source !== hoverNode && edge.target !== hoverNode ? 0.18 : 0.68,
+              opacity: dimmed ? 0.12 : touchesSelected ? 0.9 : 0.38,
               markerEnd: 'url(#dsh-us-graph-arrow)',
               onMouseEnter: () => setHoverEdge(edge.id),
               onMouseLeave: () => setHoverEdge(null),
@@ -3342,19 +3403,11 @@ window.__ModuleLoader__.load({
               h('div', { className: 'dsh-us-sub' }, t('containerSubtitle'),
                 current ? ` · ${current.sceneName || current.scenePath || t('unknown')} · ${formatDate(current.updatedAt || current.createdAt)}` : '')),
             h('div', { className: 'dsh-us-header-tools' },
+              onBack ? h(Button, { variant: 'quiet', icon: 'back', onClick: onBack }, t('containerBackToTimeline')) : null,
               h(Button, { icon: 'refresh', onClick: refresh, loading: checking }, t('refresh')),
               h('span', { className: `dsh-us-status${online ? '' : ' is-offline'}` },
                 h('span', { className: 'dsh-us-dot' }), online ? t('connected') : t('offline')))),
           renderBody()))
-    }
-
-    /**
-     * Sidebar icon for the container entry.
-     * @param {{size?: number}} props - requested icon edge.
-     * @returns {any} icon element.
-     */
-    function ContainerIcon({ size }) {
-      return h(Icon, { name: 'network', size: size || 18 })
     }
 
     function PanelIcon({ size }) {
@@ -3367,17 +3420,11 @@ window.__ModuleLoader__.load({
         ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'unity-snapshot: locale')
         const t = ctx.locale.bind(NS)
         const Page = (props) => h(UnitySnapshotPage, { ...props, t })
-        const ContainerPage = (props) => h(SnapshotContainerPage, { ...props, t })
         ctx.slots.inject('main', () => ctx.slots.register({
           name: 'main',
           key: PANEL_ID,
           locale: NS,
         }, Page))
-        ctx.slots.inject('main', () => ctx.slots.register({
-          name: 'main',
-          key: CONTAINER_PANEL_ID,
-          locale: NS,
-        }, ContainerPage))
         ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
           name: 'sidebar.panellist',
           id: PANEL_ID,
@@ -3385,13 +3432,6 @@ window.__ModuleLoader__.load({
           label: () => t('panel'),
           locale: NS,
         }, PanelIcon))
-        ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
-          name: 'sidebar.panellist',
-          id: CONTAINER_PANEL_ID,
-          order: 11,
-          label: () => t('containerPanel'),
-          locale: NS,
-        }, ContainerIcon))
       },
     }
   },

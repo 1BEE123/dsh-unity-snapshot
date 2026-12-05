@@ -26,7 +26,7 @@ DeepSeek Harness 的可视化插件：把 Unity 场景里调好的对象参数�
 dsh plugin add https://github.com/1BEE123/dsh-unity-snapshot
 ```
 
-也可以打开 [Releases](https://github.com/1BEE123/dsh-unity-snapshot/releases) 下载打包好的 `.tgz`，或在 DeepSeek Harness 的 **Plugins** 页面选择 **Add plugin** 指向本地目录。安装后侧边栏会出现 **Unity 快照** 和 **快照收纳** 两个入口。
+也可以打开 [Releases](https://github.com/1BEE123/dsh-unity-snapshot/releases) 下载打包好的 `.tgz`，或在 DeepSeek Harness 的 **Plugins** 页面选择 **Add plugin** 指向本地目录。安装后侧边栏只有一个 **Unity 快照** 入口，快照收纳在面板内通过顶部按钮切换。
 
 ### 2. 安装 Unity 桥接
 
@@ -65,7 +65,7 @@ DSH 侧边栏点击 **Unity 快照**。面板默认通过 DSH Host 的同源代�
 
 ## 快照收纳
 
-侧边栏的 **快照收纳** 是独立入口，只读取当前工作快照，不切换历史版本。包含两个视图：
+在 **Unity 快照** 面板顶部点击 **快照收纳** 进入；它只读取当前工作快照，不切换历史版本，点击 **返回时间线** 回到原面板。包含两个视图：
 
 - **对象网格**：按根节点分组的对象方块；竖条表示组件数，点表示引用数，颜色表示主要脚本。点击对象查看组件、出向/入向引用和脚本 GUID。
 - **关系图**：支持聚合图、组内对象图和焦点图。对象是圆点，脚本 GUID 是菱形，资源是方块；实线为对象引用，虚线为脚本使用。可筛选脚本、切换 1/2 跳、显示脚本/资源节点和反向引用。
