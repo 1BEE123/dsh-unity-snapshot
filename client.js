@@ -2871,27 +2871,10 @@ window.__ModuleLoader__.load({
       const links = graph.edges
         .map(edge => ({ source: indexById.get(edge.source), target: indexById.get(edge.target) }))
         .filter(link => link.source !== undefined && link.target !== undefined)
-      const adjacency = new Map()
-      for (const edge of graph.edges) {
-        if (!adjacency.has(edge.source)) adjacency.set(edge.source, [])
-        if (!adjacency.has(edge.target)) adjacency.set(edge.target, [])
-        adjacency.get(edge.source).push(edge.target)
-        adjacency.get(edge.target).push(edge.source)
-      }
-      const depthById = new Map()
-      for (const node of [...nodes].sort((left, right) => (right.degree || 0) - (left.degree || 0))) {
-        if (depthById.has(node.id)) continue
-        depthById.set(node.id, 0)
-        const queue = [node.id]
-        while (queue.length > 0) {
-          const current = queue.shift()
-          for (const neighbor of adjacency.get(current) || []) {
-            if (depthById.has(neighbor)) continue
-            depthById.set(neighbor, depthById.get(current) + 1)
-            queue.push(neighbor)
-          }
-        }
-      }
+      const depthById = new Map(nodes.map(node => {
+        const path = String(node.object?.path || '').replace(/^\/+/, '')
+        return [node.id, Math.max(0, path.split('/').filter(Boolean).length - 1)]
+      }))
       const columns = new Map()
       for (const node of nodes) {
         const depth = depthById.get(node.id) ?? 0
@@ -3062,29 +3045,9 @@ window.__ModuleLoader__.load({
         const edges = model.edges
           .filter(edge => visibleIds.has(edge.source) && visibleIds.has(edge.target))
           .map(edge => ({ ...edge }))
-        const adjacency = new Map()
-        for (const edge of edges) {
-          if (!adjacency.has(edge.source)) adjacency.set(edge.source, [])
-          if (!adjacency.has(edge.target)) adjacency.set(edge.target, [])
-          adjacency.get(edge.source).push(edge.target)
-          adjacency.get(edge.target).push(edge.source)
-        }
-        const roots = new Set()
-        const seen = new Set()
-        for (const node of [...visible].sort((left, right) => right.degree - left.degree)) {
-          if (seen.has(node.id)) continue
-          roots.add(node.id)
-          seen.add(node.id)
-          const queue = [node.id]
-          while (queue.length > 0) {
-            const current = queue.shift()
-            for (const neighbor of adjacency.get(current) || []) {
-              if (seen.has(neighbor)) continue
-              seen.add(neighbor)
-              queue.push(neighbor)
-            }
-          }
-        }
+        const roots = new Set(visible
+          .filter(node => (node.path.replace(/^\/+/, '').split('/').filter(Boolean).length || 1) <= 1)
+          .map(node => node.id))
         return {
           level: 'all',
           selectedId: null,
@@ -3504,7 +3467,12 @@ window.__ModuleLoader__.load({
                 ? h('polygon', { points: `0,${-radius} ${radius},0 0,${radius} ${-radius},0`, fill: 'var(--dsw-alias-bg-layer-1)', stroke: node.color, strokeWidth: isHovered ? 3 : 2 })
                 : node.kind === 'asset'
                   ? h('rect', { x: -radius, y: -radius, width: radius * 2, height: radius * 2, rx: 5, fill: 'var(--dsw-alias-bg-layer-1)', stroke: node.color, strokeWidth: isHovered ? 3 : 2 })
-                  : h('circle', { r: radius, fill: isSelected ? 'var(--dsw-alias-brand-primary)' : 'var(--dsw-alias-bg-layer-1)', stroke: node.color, strokeWidth: isSelected ? 3 : 2 })
+                  : h('circle', {
+                    r: radius,
+                    fill: isSelected ? 'var(--dsw-alias-brand-primary)' : `color-mix(in srgb, ${node.color} 10%, var(--dsw-alias-bg-layer-1))`,
+                    stroke: node.color,
+                    strokeWidth: isSelected ? 3 : 2,
+                  })
             return h('g', common,
               isSelected ? h('circle', { r: radius + 7, fill: 'none', stroke: 'var(--dsw-alias-brand-primary)', strokeWidth: 1.2, opacity: 0.55 }) : null,
               shape,
