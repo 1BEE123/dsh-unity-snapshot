@@ -678,19 +678,19 @@ window.__ModuleLoader__.load({
 .dsh-us-container-stage.is-state{display:flex;align-items:center;justify-content:center}
 .dsh-us-container-state-layer{width:100%;min-height:calc(100vh - 120px);display:flex;align-items:center;justify-content:center}
 .dsh-us-container-float-layer{position:sticky;top:0;height:0;z-index:10;pointer-events:none}
-.dsh-us-container-float-header{position:absolute;top:14px;left:14px;right:14px;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;z-index:12}
-.dsh-us-container-float-heading,.dsh-us-container-float-actions{pointer-events:auto;padding:9px 12px;border:1px solid color-mix(in srgb,var(--dsw-alias-border-l2) 80%,transparent);border-radius:11px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 82%,transparent);backdrop-filter:blur(12px);box-shadow:0 8px 28px var(--dsw-alias-bg-mask-1)}
+.dsh-us-container-float-header{position:absolute;top:14px;left:14px;right:14px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;z-index:12;flex-wrap:wrap}
+.dsh-us-container-float-heading,.dsh-us-container-top-stats,.dsh-us-container-float-actions{pointer-events:auto;padding:9px 12px;border:1px solid color-mix(in srgb,var(--dsw-alias-border-l2) 80%,transparent);border-radius:11px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 82%,transparent);backdrop-filter:blur(12px);box-shadow:0 8px 28px var(--dsw-alias-bg-mask-1)}
 .dsh-us-container-float-heading .dsh-us-title{font-size:22px;line-height:1.15}
 .dsh-us-container-float-heading .dsh-us-sub{margin-top:3px;font-size:11px}
 .dsh-us-container-float-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.dsh-us-container-float-panel{position:absolute;top:82px;left:14px;z-index:11;display:flex;flex-direction:column;gap:8px;width:min(720px,calc(100% - 28px));padding:10px;border:1px solid color-mix(in srgb,var(--dsw-alias-border-l2) 80%,transparent);border-radius:11px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 84%,transparent);backdrop-filter:blur(12px);box-shadow:0 8px 28px var(--dsw-alias-bg-mask-1);pointer-events:auto}
-.dsh-us-container-float-panel .dsh-us-container-stats{padding:0;border:0;background:transparent;gap:0}
-.dsh-us-container-float-panel .dsh-us-container-stats span{padding:0 10px}
-.dsh-us-container-float-panel .dsh-us-container-toolbar{margin:0}
-.dsh-us-container-float-panel .dsh-us-graph-controls{margin:0}
-.dsh-us-container-float-panel .dsh-us-graph-levels{margin-bottom:6px}
-.dsh-us-container-float-panel .dsh-us-graph-toggles{margin-bottom:0}
-.dsh-us-container-stage .dsh-us-container-inspector.is-overlay{top:132px;right:14px;width:min(300px,calc(100% - 28px));max-height:calc(100% - 210px)}
+.dsh-us-container-top-stats{flex:1 1 420px;padding:7px 10px;min-width:0}
+.dsh-us-container-top-stats .dsh-us-container-stats{padding:0;border:0;background:transparent;gap:0;flex-wrap:wrap}
+.dsh-us-container-top-stats .dsh-us-container-stats span{padding:0 9px;font-size:10px}
+.dsh-us-container-top-stats .dsh-us-container-stats b{font-size:16px}
+.dsh-us-container-float-search{position:absolute;top:92px;left:14px;z-index:11;pointer-events:auto}
+.dsh-us-container-float-search .dsh-us-container-toolbar{margin:0;padding:5px;border:1px solid color-mix(in srgb,var(--dsw-alias-border-l2) 80%,transparent);border-radius:9px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 84%,transparent);backdrop-filter:blur(12px);box-shadow:0 8px 28px var(--dsw-alias-bg-mask-1)}
+.dsh-us-container-float-search .dsh-us-search{width:280px;max-width:calc(100vw - 80px)}
+.dsh-us-container-stage .dsh-us-container-inspector.is-overlay{top:150px;right:14px;width:min(300px,calc(100% - 28px));max-height:calc(100% - 230px)}
 .dsh-us-container-graphpage .dsh-us-graph-canvas{border-radius:14px}
 .dsh-us-container-graphpage .dsh-us-graph-camera{top:82px;right:14px;bottom:auto}
 .dsh-us-container-stats{display:flex;align-items:center;flex-wrap:wrap;gap:0;padding:12px 16px;border:1px solid var(--dsw-alias-border-l2);border-radius:11px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font-size:11px}
@@ -2855,19 +2855,18 @@ window.__ModuleLoader__.load({
       const links = graph.edges
         .map(edge => ({ source: indexById.get(edge.source), target: indexById.get(edge.target) }))
         .filter(link => link.source !== undefined && link.target !== undefined)
-      const rootId = selectedId || graph.selectedId
-        || [...nodes].sort((left, right) => (right.degree || 0) - (left.degree || 0))[0]?.id
-      if (rootId && indexById.has(rootId)) {
-        const adjacency = new Map()
-        for (const edge of graph.edges) {
-          if (edge.kind === 'uses') continue
-          if (!adjacency.has(edge.source)) adjacency.set(edge.source, [])
-          if (!adjacency.has(edge.target)) adjacency.set(edge.target, [])
-          adjacency.get(edge.source).push(edge.target)
-          adjacency.get(edge.target).push(edge.source)
-        }
-        const depthById = new Map([[rootId, 0]])
-        const queue = [rootId]
+      const adjacency = new Map()
+      for (const edge of graph.edges) {
+        if (!adjacency.has(edge.source)) adjacency.set(edge.source, [])
+        if (!adjacency.has(edge.target)) adjacency.set(edge.target, [])
+        adjacency.get(edge.source).push(edge.target)
+        adjacency.get(edge.target).push(edge.source)
+      }
+      const depthById = new Map()
+      for (const node of [...nodes].sort((left, right) => (right.degree || 0) - (left.degree || 0))) {
+        if (depthById.has(node.id)) continue
+        depthById.set(node.id, 0)
+        const queue = [node.id]
         while (queue.length > 0) {
           const current = queue.shift()
           for (const neighbor of adjacency.get(current) || []) {
@@ -2876,29 +2875,28 @@ window.__ModuleLoader__.load({
             queue.push(neighbor)
           }
         }
-        const maxDepth = Math.max(0, ...depthById.values())
-        const columns = new Map()
-        for (const node of nodes) {
-          const depth = depthById.get(node.id) ?? maxDepth + 1
-          if (!columns.has(depth)) columns.set(depth, [])
-          columns.get(depth).push(node)
-        }
-        const columnCount = Math.max(1, ...[...columns.values()].map(list => list.length))
-        const xGap = 238
-        const yGap = 58
-        const startY = 270
-        for (const [depth, list] of columns) {
-          list.sort((left, right) => (right.degree || 0) - (left.degree || 0))
-          const offset = ((columnCount - list.length) * yGap) / 2
-          list.forEach((node, index) => {
-            positions[indexById.get(node.id)] = {
-              x: 92 + depth * xGap,
-              y: startY + offset + index * yGap,
-            }
-          })
-        }
-        return new Map(nodes.map((node, index) => [node.id, positions[index]]))
       }
+      const columns = new Map()
+      for (const node of nodes) {
+        const depth = depthById.get(node.id) ?? 0
+        if (!columns.has(depth)) columns.set(depth, [])
+        columns.get(depth).push(node)
+      }
+      const columnCount = Math.max(1, ...[...columns.values()].map(list => list.length))
+      const xGap = 238
+      const yGap = 58
+      const startY = 270
+      for (const [depth, list] of columns) {
+        list.sort((left, right) => (right.degree || 0) - (left.degree || 0))
+        const offset = ((columnCount - list.length) * yGap) / 2
+        list.forEach((node, index) => {
+          positions[indexById.get(node.id)] = {
+            x: 92 + depth * xGap,
+            y: startY + offset + index * yGap,
+          }
+        })
+      }
+      return new Map(nodes.map((node, index) => [node.id, positions[index]]))
       const allGroups = count > 2 && nodes.every(node => node.kind === 'group')
       if (allGroups) {
         const columns = Math.ceil(Math.sqrt(count * 1.35))
@@ -3030,20 +3028,41 @@ window.__ModuleLoader__.load({
       const model = useMemo(() => buildContainerModel(detail), [detail])
       const selectedNode = model.nodes.find(node => node.id === selectedId) || null
       const activeGroup = model.groups.find(group => group.key === groupId) || null
-      const graph = useMemo(() => buildGraphView(model, {
-        level: graphLevel,
-        groupId,
-        selectedId,
-        query,
-        scriptFilter,
-        edgeType,
-        showScripts,
-        showAssets,
-        hops,
-        reverse,
-        hideIsolated,
-      }), [model, graphLevel, groupId, selectedId, query, scriptFilter, edgeType, showScripts, showAssets, hops, reverse, hideIsolated])
-      const positions = useMemo(() => layoutGraph(graph, selectedId), [graph, selectedId])
+      const graph = useMemo(() => {
+        const needle = query.trim().toLowerCase()
+        let visible = model.nodes
+        if (needle) {
+          const matches = new Set(model.nodes.filter(node => {
+            const components = node.components.map(component => component.type || '').join(' ')
+            return `${node.path} ${node.name} ${components}`.toLowerCase().includes(needle)
+          }).map(node => node.id))
+          for (const edge of model.edges) {
+            if (matches.has(edge.source)) matches.add(edge.target)
+            if (matches.has(edge.target)) matches.add(edge.source)
+          }
+          visible = model.nodes.filter(node => matches.has(node.id))
+        }
+        const visibleIds = new Set(visible.map(node => node.id))
+        return {
+          level: 'all',
+          selectedId: null,
+          nodes: visible.map(node => ({
+            id: node.id,
+            kind: 'object',
+            object: node,
+            label: node.name,
+            color: node.color,
+            count: node.componentCount,
+            degree: node.degree,
+            outDegree: node.outDegree,
+            inDegree: node.inDegree,
+          })),
+          edges: model.edges
+            .filter(edge => visibleIds.has(edge.source) && visibleIds.has(edge.target))
+            .map(edge => ({ ...edge })),
+        }
+      }, [model, query])
+      const positions = useMemo(() => layoutGraph(graph, null), [graph])
       const graphSize = useMemo(() => {
         const points = [...positions.values()]
         if (points.length === 0) return { width: 1000, height: 640 }
@@ -3229,32 +3248,14 @@ window.__ModuleLoader__.load({
           : null)
 
       const renderToolbar = () => h('div', { className: 'dsh-us-container-toolbar' },
-        h('div', { className: 'dsh-us-container-filters' },
-          h('div', { className: 'dsh-us-search is-compact' },
-            h(Icon, { name: 'search', size: 13 }),
-            h('input', {
-              value: query,
-              onChange: event => setQuery(event.target.value),
-              placeholder: t('searchObjects'),
-              'aria-label': t('searchObjects'),
-            })),
-          h('select', {
-            className: 'dsh-us-container-select',
-            value: scriptFilter,
-            onChange: event => setScriptFilter(event.target.value),
-            'aria-label': t('containerScriptFilter'),
-          },
-          h('option', { value: 'all' }, t('containerScriptFilter')),
-          model.scriptUsage.map(usage => h('option', { key: usage.guid, value: usage.guid }, `${usage.label} (${usage.objectCount})`))),
-          h('select', {
-            className: 'dsh-us-container-select',
-            value: edgeType,
-            onChange: event => setEdgeType(event.target.value),
-            'aria-label': t('containerEdgeAll'),
-          },
-          h('option', { value: 'all' }, t('containerEdgeAll')),
-          h('option', { value: 'object' }, t('containerEdgeObject')),
-          h('option', { value: 'asset' }, t('containerEdgeAsset')))))
+        h('div', { className: 'dsh-us-search is-compact' },
+          h(Icon, { name: 'search', size: 13 }),
+          h('input', {
+            value: query,
+            onChange: event => setQuery(event.target.value),
+            placeholder: t('searchObjects'),
+            'aria-label': t('searchObjects'),
+          })))
 
       const renderGrid = () => {
         const groupsNode = filteredGroups.length === 0
@@ -3531,6 +3532,7 @@ window.__ModuleLoader__.load({
           h('h1', { className: 'dsh-us-title' }, t('containerTitle')),
           h('div', { className: 'dsh-us-sub' },
             current ? `${current.sceneName || current.scenePath || t('unknown')} · ${formatDate(current.updatedAt || current.createdAt)}` : t('containerNoCurrent'))),
+        detail ? h('div', { className: 'dsh-us-container-top-stats' }, renderStats()) : null,
         h('div', { className: 'dsh-us-container-float-actions' },
           onBack ? h(Button, { variant: 'quiet', icon: 'back', onClick: onBack }, t('containerBackToTimeline')) : null,
           h(Button, { icon: 'refresh', onClick: refresh, loading: checking }, t('refresh')),
@@ -3573,10 +3575,7 @@ window.__ModuleLoader__.load({
         return h('div', { className: 'dsh-us-container-stage' },
           h('div', { className: 'dsh-us-container-float-layer' },
             renderTop(),
-            h('div', { className: 'dsh-us-container-float-panel' },
-              renderStats(),
-              renderToolbar(),
-              renderGraphControls()),
+            h('div', { className: 'dsh-us-container-float-search' }, renderToolbar()),
             inspectorOpen && selectedNode ? renderInspector(true) : null),
           h('div', { className: 'dsh-us-container-graph-layer' }, renderGraph()))
       }
