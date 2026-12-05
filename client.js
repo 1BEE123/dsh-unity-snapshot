@@ -224,6 +224,11 @@ window.__ModuleLoader__.load({
       containerCurrentMeta: '当前快照',
       containerBackToTimeline: '返回时间线',
       containerOnlySelectedEdges: '仅选中关系',
+      graphZoomIn: '放大',
+      graphZoomOut: '缩小',
+      graphFit: '适应画布',
+      graphReset: '1:1',
+      graphPanHint: '拖动平移 · 滚轮缩放',
     }
 
     const en = {
@@ -438,6 +443,11 @@ window.__ModuleLoader__.load({
       containerCurrentMeta: 'Current snapshot',
       containerBackToTimeline: 'Back to timeline',
       containerOnlySelectedEdges: 'Selected only',
+      graphZoomIn: 'Zoom in',
+      graphZoomOut: 'Zoom out',
+      graphFit: 'Fit to canvas',
+      graphReset: '1:1',
+      graphPanHint: 'Drag to pan · wheel to zoom',
     }
 
     const STYLE = `
@@ -744,8 +754,17 @@ window.__ModuleLoader__.load({
 .dsh-us-graph-breadcrumb button{padding:0;border:0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:10.5px;cursor:pointer}
 .dsh-us-graph-breadcrumb button:hover{color:var(--dsw-alias-brand-primary)}
 .dsh-us-graph-breadcrumb .is-current{color:var(--dsw-alias-label-primary);font-weight:600}
-.dsh-us-graph-canvas{border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1);overflow:hidden;min-height:430px}
-.dsh-us-graph-svg{display:block;width:100%;height:auto;min-height:430px;font-family:inherit}
+.dsh-us-graph-canvas{position:relative;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1);overflow:hidden;min-height:430px}
+.dsh-us-graph-svg{display:block;width:100%;height:auto;min-height:430px;font-family:inherit;cursor:grab;touch-action:none}
+.dsh-us-graph-svg:active{cursor:grabbing}
+.dsh-us-graph-camera{position:absolute;top:10px;right:10px;z-index:5;display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 20px)}
+.dsh-us-graph-zoom{display:inline-flex;align-items:center;gap:1px;padding:3px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-overlay);box-shadow:0 4px 14px var(--dsw-alias-bg-mask-1)}
+.dsh-us-graph-zoom button{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:0;border-radius:5px;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:15px;line-height:1;cursor:pointer}
+.dsh-us-graph-zoom button:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dsh-us-graph-zoom span{min-width:37px;text-align:center;color:var(--dsw-alias-label-secondary);font-size:10px;font-variant-numeric:tabular-nums}
+.dsh-us-graph-camera-btn{height:30px;padding:0 9px;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-secondary);font:inherit;font-size:10.5px;cursor:pointer;box-shadow:0 4px 14px var(--dsw-alias-bg-mask-1)}
+.dsh-us-graph-camera-btn:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}
+.dsh-us-graph-pan-hint{position:absolute;left:10px;bottom:9px;z-index:5;padding:4px 7px;border-radius:5px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 82%,transparent);color:var(--dsw-alias-label-tertiary);font-size:10px;pointer-events:none}
 .dsh-us-graph-node:focus{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:3px;border-radius:4px}
 .dsh-us-graph-label{font-size:10px;fill:var(--dsw-alias-label-secondary);pointer-events:none}
 .dsh-us-graph-count{font-size:13px;font-weight:700;fill:var(--dsw-alias-label-primary);pointer-events:none}
@@ -2952,6 +2971,9 @@ window.__ModuleLoader__.load({
       const [onlySelectedEdges, setOnlySelectedEdges] = useState(true)
       const [hoverNode, setHoverNode] = useState(null)
       const [hoverEdge, setHoverEdge] = useState(null)
+      const [camera, setCamera] = useState({ scale: 1, x: 0, y: 0 })
+      const dragRef = useRef(null)
+      const graphSvgRef = useRef(null)
 
       const online = status?.online === true
       const current = status?.current || null
@@ -2996,6 +3018,127 @@ window.__ModuleLoader__.load({
         hideIsolated,
       }), [model, graphLevel, groupId, selectedId, query, scriptFilter, edgeType, showScripts, showAssets, hops, reverse, hideIsolated])
       const positions = useMemo(() => layoutGraph(graph, selectedId), [graph, selectedId])
+
+      useEffect(() => {
+        const scale = graphLevel === 'aggregate' ? 1 : 1.2
+        const focal = selectedId ? positions.get(selectedId) : null
+        setCamera({
+          scale,
+          x: 500 - (focal?.x ?? 500) * scale,
+          y: 320 - (focal?.y ?? 320) * scale,
+        })
+      }, [mode, graphLevel, groupId])
+
+      const zoomCamera = (factor, centerX = 500, centerY = 320) => {
+        setCamera((currentCamera) => {
+          const scale = Math.min(2.8, Math.max(0.4, currentCamera.scale * factor))
+          const ratio = scale / currentCamera.scale
+          return {
+            scale,
+            x: centerX - ratio * (centerX - currentCamera.x),
+            y: centerY - ratio * (centerY - currentCamera.y),
+          }
+        })
+      }
+
+      const fitCamera = () => {
+        if (positions.size === 0) {
+          setCamera({ scale: 1, x: 0, y: 0 })
+          return
+        }
+        const points = [...positions.values()]
+        const minX = Math.min(...points.map(point => point.x))
+        const maxX = Math.max(...points.map(point => point.x))
+        const minY = Math.min(...points.map(point => point.y))
+        const maxY = Math.max(...points.map(point => point.y))
+        const scale = Math.min(2.2, Math.max(0.4, Math.min(
+          900 / Math.max(1, maxX - minX + 150),
+          560 / Math.max(1, maxY - minY + 150),
+        )))
+        setCamera({
+          scale,
+          x: 500 - ((minX + maxX) / 2) * scale,
+          y: 320 - ((minY + maxY) / 2) * scale,
+        })
+      }
+
+      const resetCamera = () => setCamera({ scale: 1, x: 0, y: 0 })
+
+      useEffect(() => {
+        if (mode !== 'graph' || graphLevel !== 'focus' || !selectedId) return
+        const focal = positions.get(selectedId)
+        if (!focal) return
+        setCamera((currentCamera) => ({
+          scale: currentCamera.scale,
+          x: 500 - focal.x * currentCamera.scale,
+          y: 320 - focal.y * currentCamera.scale,
+        }))
+      }, [mode, graphLevel, selectedId, positions])
+
+      useEffect(() => {
+        const node = graphSvgRef.current
+        if (!node) return undefined
+        const onWheel = (event) => {
+          event.preventDefault()
+          const rect = node.getBoundingClientRect()
+          const centerX = ((event.clientX - rect.left) / Math.max(1, rect.width)) * 1000
+          const centerY = ((event.clientY - rect.top) / Math.max(1, rect.height)) * 640
+          setCamera((currentCamera) => {
+            const nextScale = Math.min(2.8, Math.max(0.4, currentCamera.scale * (event.deltaY > 0 ? 0.88 : 1.12)))
+            const ratio = nextScale / currentCamera.scale
+            return {
+              scale: nextScale,
+              x: centerX - ratio * (centerX - currentCamera.x),
+              y: centerY - ratio * (centerY - currentCamera.y),
+            }
+          })
+        }
+        node.addEventListener('wheel', onWheel, { passive: false })
+        return () => node.removeEventListener('wheel', onWheel)
+      }, [mode, graphLevel])
+
+      const onGraphPointerDown = (event) => {
+        if (event.target?.dataset?.graphBg !== 'true') return
+        dragRef.current = {
+          pointerId: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          camera,
+        }
+        if (event.currentTarget.setPointerCapture) event.currentTarget.setPointerCapture(event.pointerId)
+      }
+
+      const onGraphPointerMove = (event) => {
+        const drag = dragRef.current
+        if (!drag) return
+        const rect = event.currentTarget.getBoundingClientRect()
+        const dx = ((event.clientX - drag.startX) / Math.max(1, rect.width)) * 1000
+        const dy = ((event.clientY - drag.startY) / Math.max(1, rect.height)) * 640
+        setCamera({
+          scale: drag.camera.scale,
+          x: drag.camera.x + dx,
+          y: drag.camera.y + dy,
+        })
+      }
+
+      const onGraphPointerUp = (event) => {
+        if (!dragRef.current) return
+        dragRef.current = null
+        if (event.currentTarget.releasePointerCapture) event.currentTarget.releasePointerCapture(event.pointerId)
+      }
+
+      const centerOnNode = (id) => {
+        const position = positions.get(id)
+        if (!position) return
+        setCamera((currentCamera) => {
+          const scale = Math.max(currentCamera.scale, 1.15)
+          return {
+            scale,
+            x: 500 - position.x * scale,
+            y: 320 - position.y * scale,
+          }
+        })
+      }
 
       const filteredGroups = useMemo(() => {
         const needle = query.trim().toLowerCase()
@@ -3211,17 +3354,24 @@ window.__ModuleLoader__.load({
         const nodeLabelVisible = (node) => graph.nodes.length <= 26 || node.id === selectedId || hoverNode === node.id || node.kind !== 'object' || node.degree >= 8
         return h('div', { className: 'dsh-us-graph-canvas' },
           h('svg', {
+            ref: graphSvgRef,
             className: 'dsh-us-graph-svg',
             viewBox: '0 0 1000 640',
             role: 'img',
             'aria-label': t('containerGraph'),
+            onPointerDown: onGraphPointerDown,
+            onPointerMove: onGraphPointerMove,
+            onPointerUp: onGraphPointerUp,
+            onPointerCancel: onGraphPointerUp,
+            style: { touchAction: 'none' },
           },
           h('defs', null,
             h('marker', { id: 'dsh-us-graph-arrow', viewBox: '0 0 10 10', refX: '8', refY: '5', markerWidth: '6', markerHeight: '6', orient: 'auto-start-reverse' },
               h('path', { d: 'M 0 0 L 10 5 L 0 10 z', fill: 'var(--dsw-alias-label-tertiary)' })),
             h('pattern', { id: 'dsh-us-graph-dots', width: '24', height: '24', patternUnits: 'userSpaceOnUse' },
               h('circle', { cx: '1', cy: '1', r: '1', fill: 'var(--dsw-alias-border-l1)' }))),
-          h('rect', { x: 0, y: 0, width: 1000, height: 640, fill: 'url(#dsh-us-graph-dots)' }),
+          h('rect', { x: 0, y: 0, width: 1000, height: 640, fill: 'url(#dsh-us-graph-dots)', 'data-graph-bg': 'true' }),
+          h('g', { transform: `translate(${camera.x} ${camera.y}) scale(${camera.scale})` },
           visibleEdges.map(edge => {
             const source = nodeById.get(edge.source)
             const color = edge.kind === 'uses'
@@ -3269,6 +3419,7 @@ window.__ModuleLoader__.load({
               onClick: () => {
                 if (node.kind === 'group') openGroup(node.groupId)
                 else if (node.kind === 'object') {
+                  centerOnNode(node.id)
                   setSelectedId(node.id)
                   setGraphLevel('focus')
                 }
@@ -3278,6 +3429,7 @@ window.__ModuleLoader__.load({
                 event.preventDefault()
                 if (node.kind === 'group') openGroup(node.groupId)
                 else if (node.kind === 'object') {
+                  centerOnNode(node.id)
                   setSelectedId(node.id)
                   setGraphLevel('focus')
                 }
@@ -3298,7 +3450,15 @@ window.__ModuleLoader__.load({
               node.kind === 'object' ? h('circle', { cx: -radius * 0.55, cy: -radius * 0.55, r: 3, fill: node.color }) : null,
               nodeLabelVisible(node) ? h('text', { y: radius + 15, textAnchor: 'middle', className: 'dsh-us-graph-label' }, node.label) : null,
               node.kind === 'script' || node.kind === 'asset' ? h('title', null, `${node.kind === 'script' ? t('containerScriptNode') : t('containerAssetNode')}: ${node.label}`) : null)
-          })))
+          }))),
+          h('div', { className: 'dsh-us-graph-camera' },
+            h('div', { className: 'dsh-us-graph-zoom' },
+              h('button', { type: 'button', title: t('graphZoomIn'), 'aria-label': t('graphZoomIn'), onClick: () => zoomCamera(1.22) }, '+'),
+              h('span', null, `${Math.round(camera.scale * 100)}%`),
+              h('button', { type: 'button', title: t('graphZoomOut'), 'aria-label': t('graphZoomOut'), onClick: () => zoomCamera(0.82) }, '−')),
+            h('button', { type: 'button', className: 'dsh-us-graph-camera-btn', title: t('graphFit'), onClick: fitCamera }, t('graphFit')),
+            h('button', { type: 'button', className: 'dsh-us-graph-camera-btn', title: t('graphReset'), onClick: resetCamera }, t('graphReset'))),
+          h('div', { className: 'dsh-us-graph-pan-hint' }, t('graphPanHint')))
       }
 
       const renderInspector = () => {
