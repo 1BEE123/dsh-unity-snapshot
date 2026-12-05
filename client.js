@@ -2853,12 +2853,13 @@ window.__ModuleLoader__.load({
      * @param {string} selectedId - selected object id.
      * @returns {Map<string, {x: number, y: number}>} positions.
      */
-    function layoutGraph(graph, selectedId) {
-      const width = 1000
-      const height = 640
+    function layoutGraph(graph) {
       const nodes = graph.nodes
       const count = nodes.length
       if (count === 0) return new Map()
+      const side = Math.max(760, Math.ceil(Math.sqrt(count) * 64))
+      const width = Math.max(1100, Math.ceil(side * 1.2))
+      const height = Math.max(760, side)
       const positions = nodes.map((node, index) => {
         const angle = (Math.PI * 2 * index) / count - Math.PI / 2
         const radius = Math.min(width, height) * (count <= 18 ? 0.28 : 0.34)
@@ -2871,56 +2872,17 @@ window.__ModuleLoader__.load({
       const links = graph.edges
         .map(edge => ({ source: indexById.get(edge.source), target: indexById.get(edge.target) }))
         .filter(link => link.source !== undefined && link.target !== undefined)
-      const depthById = new Map(nodes.map(node => {
-        const path = String(node.object?.path || '').replace(/^\/+/, '')
-        return [node.id, Math.max(0, path.split('/').filter(Boolean).length - 1)]
-      }))
-      const columns = new Map()
-      for (const node of nodes) {
-        const depth = depthById.get(node.id) ?? 0
-        if (!columns.has(depth)) columns.set(depth, [])
-        columns.get(depth).push(node)
-      }
-      const columnCount = Math.max(1, ...[...columns.values()].map(list => list.length))
-      const xGap = 238
-      const yGap = 58
-      const startY = 270
-      for (const [depth, list] of columns) {
-        list.sort((left, right) => (right.degree || 0) - (left.degree || 0))
-        const offset = ((columnCount - list.length) * yGap) / 2
-        list.forEach((node, index) => {
-          positions[indexById.get(node.id)] = {
-            x: 92 + depth * xGap,
-            y: startY + offset + index * yGap,
-          }
-        })
-      }
-      return new Map(nodes.map((node, index) => [node.id, positions[index]]))
-      const allGroups = count > 2 && nodes.every(node => node.kind === 'group')
-      if (allGroups) {
-        const columns = Math.ceil(Math.sqrt(count * 1.35))
-        const rows = Math.ceil(count / columns)
-        const gapX = 154
-        const gapY = 104
-        const startX = (width - (columns - 1) * gapX) / 2
-        const startY = (height - (rows - 1) * gapY) / 2
-        return new Map(nodes.map((node, index) => [
-          node.id,
-          {
-            x: startX + (index % columns) * gapX,
-            y: startY + Math.floor(index / columns) * gapY,
-          },
-        ]))
-      }
-      const iterations = count > 80 ? 70 : 110
+      const iterations = count > 120 ? 90 : 120
+      const repulsion = count > 120 ? 2600 : 6000
+      const desired = count > 120 ? 58 : 88
       for (let iteration = 0; iteration < iterations; iteration++) {
         const displacement = positions.map(() => ({ x: 0, y: 0 }))
         for (let i = 0; i < count; i++) {
           for (let j = i + 1; j < count; j++) {
             const dx = positions[i].x - positions[j].x
             const dy = positions[i].y - positions[j].y
-            const distance = Math.max(12, Math.sqrt(dx * dx + dy * dy))
-            const force = (count > 80 ? 1800 : 5200) / (distance * distance)
+            const distance = Math.max(14, Math.sqrt(dx * dx + dy * dy))
+            const force = repulsion / (distance * distance)
             const fx = (dx / distance) * force
             const fy = (dy / distance) * force
             displacement[i].x += fx
@@ -2933,7 +2895,7 @@ window.__ModuleLoader__.load({
           const dx = positions[link.target].x - positions[link.source].x
           const dy = positions[link.target].y - positions[link.source].y
           const distance = Math.max(1, Math.sqrt(dx * dx + dy * dy))
-          const force = (distance - (count > 80 ? 52 : 92)) * 0.012
+          const force = (distance - desired) * 0.012
           const fx = (dx / distance) * force
           const fy = (dy / distance) * force
           displacement[link.source].x += fx
@@ -2944,20 +2906,11 @@ window.__ModuleLoader__.load({
         for (let i = 0; i < count; i++) {
           displacement[i].x += (width / 2 - positions[i].x) * 0.002
           displacement[i].y += (height / 2 - positions[i].y) * 0.002
-          const limit = 12
+          const limit = 14
           const length = Math.max(1, Math.sqrt(displacement[i].x ** 2 + displacement[i].y ** 2))
           const scale = Math.min(1, limit / length)
           positions[i].x = Math.min(width - 42, Math.max(42, positions[i].x + displacement[i].x * scale))
           positions[i].y = Math.min(height - 42, Math.max(42, positions[i].y + displacement[i].y * scale))
-        }
-      }
-      if (selectedId && indexById.has(selectedId)) {
-        const selected = positions[indexById.get(selectedId)]
-        const dx = width / 2 - selected.x
-        const dy = height / 2 - selected.y
-        for (const position of positions) {
-          position.x += dx * 0.82
-          position.y += dy * 0.82
         }
       }
       return new Map(nodes.map((node, index) => [node.id, positions[index]]))
@@ -3045,13 +2998,9 @@ window.__ModuleLoader__.load({
         const edges = model.edges
           .filter(edge => visibleIds.has(edge.source) && visibleIds.has(edge.target))
           .map(edge => ({ ...edge }))
-        const roots = new Set(visible
-          .filter(node => (node.path.replace(/^\/+/, '').split('/').filter(Boolean).length || 1) <= 1)
-          .map(node => node.id))
         return {
           level: 'all',
           selectedId: null,
-          roots,
           nodes: visible.map(node => ({
             id: node.id,
             kind: 'object',
@@ -3253,8 +3202,7 @@ window.__ModuleLoader__.load({
           { value: model.stats.objectRefCount, label: t('containerObjectRefs') },
           { value: model.stats.assetRefCount, label: t('containerAssetRefs') },
           { value: model.stats.unresolvedCount, label: t('containerUnresolved'), warn: model.stats.unresolvedCount > 0 },
-          { value: model.stats.scriptCount, label: t('scripts') },
-          { value: model.stats.groupCount, label: t('containerGroups') }].map(item =>
+          { value: model.stats.scriptCount, label: t('scripts') }].map(item =>
           h('span', { key: item.label, className: item.warn ? 'is-warn' : undefined }, h('b', null, item.value), ' ', item.label)))
 
       const renderToolbar = () => h('div', { className: 'dsh-us-container-toolbar' },
@@ -3384,7 +3332,7 @@ window.__ModuleLoader__.load({
             h('p', null, t('containerNoMatches')),
             query ? h(Button, { size: 'small', icon: 'close', onClick: () => setQuery('') }, t('clearSearch')) : null)
         }
-        const nodeLabelVisible = (node) => graph.roots?.has(node.id) || node.id === selectedId || hoverNode === node.id || node.degree >= 8
+        const nodeLabelVisible = (node) => node.id === selectedId || hoverNode === node.id || node.degree >= 3
         return h('div', { className: 'dsh-us-graph-canvas' },
           h('svg', {
             className: 'dsh-us-graph-svg',
