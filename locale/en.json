@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Unity snapshot",
-    "description": "Save, archive, and one-click restore Unity scene object parameters and object references. Connects to the local Unity Editor bridge through a same-origin DSH Host proxy, preserving script GUIDs, GlobalObjectId references, and tuned values; every apply is backed up first, so object references can be recovered after code edits. Open it from the Unity snapshots entry in the sidebar."
+    "description": "Save, archive, and one-click restore Unity scene object parameters and object references. Connects to the local Unity Editor bridge through a same-origin DSH Host proxy, preserving script GUIDs, GlobalObjectId references, and tuned values; every apply is backed up first, so object references can be recovered after code edits. Use the Unity snapshots entry for the timeline and the Snapshot container entry for the current snapshot's object grid and relation graph."
   }
 }

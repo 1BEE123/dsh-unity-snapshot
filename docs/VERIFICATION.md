@@ -1,14 +1,14 @@
-# 验证记录
+﻿# 验证记录
 
-日期：2026-11-30
+日期：2026-12-05
 
 ## 已通过
 
 - `node --check client.js`、`node --check index.js`。
-- `dev/smoke-plugin.mjs`：133 个 locale key（中英一致）、2 个 slot（`main` + `sidebar.panellist`）、`unity_snapshot` 工具定义、`/dsh-unity-snapshot` Host 代理路由。
+- `dev/smoke-plugin.mjs`：209 个 locale key（中英一致）、4 个 slot（两个 `main` + 两个 `sidebar.panellist`）、`unity_snapshot` 工具定义、`/dsh-unity-snapshot` Host 代理路由。
 - `dev/test-proxy.mjs`：Host 同源代理 `/dsh-unity-snapshot/api/status` 成功转发到正在运行的 Unity 桥接。
-- `dev/render-smoke.mjs`：离线面板树、在线面板树（工程 / 当前快照 / 存档列表）和 apply 弹窗 + 结果弹窗均渲染通过（极简 hook runtime，仅捕获渲染期 JS 错误，不代表视觉验收）。
-- 实测 DSH Host：`http://127.0.0.1:55648/dsh-unity-snapshot/api/status` 返回 200，内容为正在运行的 Unity 工程 `26-10-26`；带 `Sec-Fetch-Site: cross-site` 的请求返回 403。
+- `dev/render-smoke.mjs`：离线、在线安全仪表盘、版本时间线、apply 弹窗、详情抽屉，以及快照收纳的离线/对象网格/聚合图/组内对象图/焦点图均渲染通过（极简 hook runtime，仅捕获渲染期 JS 错误，不代表视觉验收）。
+- 实测 DSH Host：`http://127.0.0.1:55648/dsh-unity-snapshot/api/status` 返回 200，内容为正在运行的 Unity 工程 `26-10-26`；带 `Sec-Fetch-Site: cross-site` 的请求返回 403。快照收纳页面使用同一 Host 代理读取 `current`。
 - DSH 本地 bundle 安装并启用，Host 行 `include:unity-snapshot` 为 `active`；插件管理器返回 `application: applied`。
 - Unity 2022.3.62f3c1 批处理自测（`test-unity-project`）：
   - 捕获 4 个对象、6 个组件、2 个对象引用、1 个脚本 GUID。

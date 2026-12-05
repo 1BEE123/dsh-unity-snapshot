@@ -1,8 +1,8 @@
 {
   "name": "dsh-unity-snapshot",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
-  "description": "Save, archive, and one-click restore Unity scene object parameters and object references.",
+  "description": "Save, archive, and one-click restore Unity scene object parameters and object references, with an object grid and relation graph for the current snapshot.",
   "license": "MIT",
   "author": "1BEE123",
   "repository": {
@@ -23,7 +23,10 @@
     "unity",
     "unity3d",
     "snapshot",
-    "editor"
+    "editor",
+    "unity-editor",
+    "relation-graph",
+    "object-graph"
   ],
   "exports": {
     ".": "./index.js",

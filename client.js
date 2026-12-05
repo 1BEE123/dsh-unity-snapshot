@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: 'dsh-unity-snapshot',
+  id: '@local/unity-snapshot',
   factory(require) {
     const React = require('react')
     const h = React.createElement
@@ -7,6 +7,7 @@ window.__ModuleLoader__.load({
 
     const NS = 'unitySnapshot'
     const PANEL_ID = 'unity-snapshot'
+    const CONTAINER_PANEL_ID = 'unity-snapshot-container'
     const BRIDGE_KEY = 'dsh.unity-snapshot.transport.v2'
     const PROXY_BASE = '/dsh-unity-snapshot'
     const DIRECT_BRIDGE = 'http://127.0.0.1:17777'
@@ -21,8 +22,8 @@ window.__ModuleLoader__.load({
       checking: '检测中',
       refresh: '刷新',
       settings: '桥接设置',
-      saveCurrent: '保存当前',
-      archiveCurrent: '存档当前',
+      saveCurrent: '保存当前状态',
+      archiveCurrent: '另存为版本',
       retry: '重试',
       apply: '一键应用',
       update: '更新',
@@ -60,24 +61,24 @@ window.__ModuleLoader__.load({
       snapshots: '存档',
       currentTitle: '当前调试版本',
       currentEmpty: '还没有保存当前参数',
-      currentEmptyBody: '先在 Unity 中调好参数，然后点击「保存当前」。',
+      currentEmptyBody: '先在 Unity 中调好参数，然后点击「保存当前状态」。',
       archives: '参数存档',
-      archiveEmpty: '还没有存档',
-      archiveEmptyBody: '点击「存档当前」把当前调好的参数保存为一个可回滚的版本。',
+      archiveEmpty: '还没有版本',
+      archiveEmptyBody: '点击「另存为版本」把当前调好的参数保存为一个可回滚的版本。',
       saveTitle: '保存当前参数',
-      saveName: '存档名称',
+      saveName: '版本名称',
       saveNote: '备注',
       saveSelection: '仅保存当前选中的对象',
       saveHint: '会写入 DSH_Snapshots/current.json。每次应用前还会自动备份。',
-      archiveTitle: '存档当前参数',
-      archiveAction: '创建存档',
+      archiveTitle: '另存为版本',
+      archiveAction: '创建版本',
       nameRequired: '请填写存档名称。',
-      applyTitle: '一键应用参数',
-      applyBody: '将用这个快照覆盖当前场景中的参数与对象引用。',
+      applyTitle: '恢复参数',
+      applyBody: '将用这个版本覆盖当前场景中的参数与对象引用。',
       applyBackup: '应用前自动备份当前状态到 DSH_Snapshots/backups。',
       applySaveScene: '应用后保存场景 / 预制体',
       sceneMismatch: '快照场景与当前场景不同：{snapshot} → {current}。只会应用仍能按 GlobalObjectId 或层级路径找到的对象。',
-      applyAction: '应用并覆盖',
+      applyAction: '恢复并覆盖',
       applying: '正在应用…',
       applyDone: '已应用 {objects} 个对象、{components} 个组件、{props} 个属性',
       applyDonePartial: '应用完成，但有未恢复项',
@@ -86,11 +87,11 @@ window.__ModuleLoader__.load({
       unresolved: '未解析引用',
       missingSummary: '缺失对象 {objects} 个，缺失组件 {components} 个，缺失属性 {properties} 个',
       prefabMismatch: '当前编辑模式与快照不匹配：请在快照对应的场景或预制体编辑模式中应用。',
-      updateTitle: '更新存档',
-      updateBody: '用当前场景状态覆盖这个存档？当前参数会重新抓取，存档 id 保持不变。',
-      updateAction: '覆盖存档',
-      deleteTitle: '删除存档',
-      deleteBody: '存档会移到 DSH_Snapshots/trash，可在工程中手动恢复。',
+      updateTitle: '覆盖版本',
+      updateBody: '用当前场景状态覆盖这个版本？当前参数会重新抓取，版本 id 保持不变。',
+      updateAction: '覆盖版本',
+      deleteTitle: '删除版本',
+      deleteBody: '版本会移到 DSH_Snapshots/trash，可在工程中手动恢复。',
       deleteAction: '移到回收站',
       detailTitle: '快照内容',
       searchArchives: '搜索存档名称、备注或场景…',
@@ -141,11 +142,87 @@ window.__ModuleLoader__.load({
       inspectHint: '查看对象、组件和引用',
       exportHint: '下载 JSON 快照',
       deleteHint: '移到回收站',
-      updateHint: '用当前场景覆盖此存档',
+      updateHint: '用当前场景覆盖这个版本',
       bridgeOnline: '桥接在线',
       bridgeVersion: '桥接版本',
       snapshotCount: '存档数量',
       noCurrent: '尚未保存',
+      timeline: '版本时间线',
+      today: '今天',
+      yesterday: '昨天',
+      earlier: '更早',
+      justNow: '刚刚',
+      minutesAgo: '分钟前',
+      hoursAgo: '小时前',
+      daysAgo: '天前',
+      pinned: '已置顶',
+      pin: '置顶',
+      unpin: '取消置顶',
+      moreActions: '更多操作',
+      restore: '恢复',
+      restoreCurrent: '恢复当前',
+      viewDetails: '查看内容',
+      overviewTab: '概览',
+      objectsTab: '对象',
+      referencesTab: '引用',
+      scriptsTab: '脚本',
+      noReferences: '没有记录到对象引用',
+      noScripts: '没有记录到脚本',
+      referenceRecorded: '已记录',
+      referenceMissingTarget: '未记录目标',
+      referenceHint: '引用能否解析，以恢复结果为准。',
+      sessionApplied: '本次会话已恢复',
+      savedState: '已保存',
+      notSavedState: '尚未保存当前参数',
+      sceneModified: '场景有未保存修改',
+      sceneClean: '场景没有未保存修改',
+      bridgePathCopied: '桥接包路径已复制',
+      copyBridgePath: '复制包路径',
+      connectSteps: '连接步骤',
+      moreMenu: '更多操作',
+      health: '健康',
+      appliedAt: '恢复于',
+      containerPanel: '快照收纳',
+      containerTitle: '快照收纳',
+      containerSubtitle: '当前快照的对象、组件、引用与脚本关系',
+      containerGrid: '对象网格',
+      containerGraph: '关系图',
+      containerCurrent: '当前快照',
+      containerNoCurrent: '当前没有工作快照',
+      containerNoCurrentBody: '请先在 Unity 快照面板点击「保存当前状态」，再查看收纳。',
+      containerRefresh: '刷新当前快照',
+      containerLoading: '正在读取当前快照…',
+      containerGroups: '根分组',
+      containerSelectHint: '选择一个对象，查看它的组件、引用和脚本。',
+      containerOpenGraph: '在关系图中查看',
+      containerAggregate: '聚合图',
+      containerObjectsLevel: '组内对象',
+      containerFocusLevel: '焦点图',
+      containerAllGroups: '全部根分组',
+      containerBack: '返回',
+      containerShowScripts: '脚本节点',
+      containerShowAssets: '资源节点',
+      containerHops1: '1 跳',
+      containerHops2: '2 跳',
+      containerReverse: '反向引用',
+      containerHideIsolated: '隐藏孤立',
+      containerEdgeAll: '全部引用',
+      containerEdgeObject: '对象引用',
+      containerEdgeAsset: '资源引用',
+      containerScriptFilter: '全部脚本',
+      containerOutgoing: '出向引用',
+      containerIncoming: '入向引用',
+      containerNoComponents: '没有组件',
+      containerNoRefs: '没有记录到引用',
+      containerObjectNode: '对象',
+      containerScriptNode: '脚本 GUID',
+      containerAssetNode: '资源',
+      containerGroupNode: '根分组',
+      containerNoMatches: '没有匹配的对象',
+      containerUnresolved: '未解析',
+      containerClickGroup: '点击分组查看对象',
+      containerClickObject: '点击对象聚焦',
+      containerCurrentMeta: '当前快照',
     }
 
     const en = {
@@ -157,8 +234,8 @@ window.__ModuleLoader__.load({
       checking: 'Checking',
       refresh: 'Refresh',
       settings: 'Bridge settings',
-      saveCurrent: 'Save current',
-      archiveCurrent: 'Archive current',
+      saveCurrent: 'Save current state',
+      archiveCurrent: 'Save as version',
       retry: 'Retry',
       apply: 'Apply',
       update: 'Update',
@@ -196,24 +273,24 @@ window.__ModuleLoader__.load({
       snapshots: 'Snapshots',
       currentTitle: 'Current working snapshot',
       currentEmpty: 'No current parameters saved yet',
-      currentEmptyBody: 'Tune the scene in Unity, then select Save current.',
+      currentEmptyBody: 'Tune the scene in Unity, then select Save current state.',
       archives: 'Archived parameters',
-      archiveEmpty: 'No archives yet',
-      archiveEmptyBody: 'Select Archive current to keep the tuned parameters as a restorable version.',
+      archiveEmpty: 'No versions yet',
+      archiveEmptyBody: 'Select Save as version to keep the tuned parameters as a restorable version.',
       saveTitle: 'Save current parameters',
-      saveName: 'Archive name',
+      saveName: 'Version name',
       saveNote: 'Note',
       saveSelection: 'Only selected scene objects',
       saveHint: 'Writes DSH_Snapshots/current.json. Every apply is backed up first.',
-      archiveTitle: 'Archive current parameters',
-      archiveAction: 'Create archive',
+      archiveTitle: 'Save as version',
+      archiveAction: 'Create version',
       nameRequired: 'Enter an archive name.',
-      applyTitle: 'Apply parameters',
-      applyBody: 'This snapshot will overwrite parameters and object references in the current scene.',
+      applyTitle: 'Restore parameters',
+      applyBody: 'This version will overwrite parameters and object references in the current scene.',
       applyBackup: 'The current state is backed up to DSH_Snapshots/backups before applying.',
       applySaveScene: 'Save the scene / prefab after applying',
       sceneMismatch: 'The snapshot scene differs from the current scene: {snapshot} → {current}. Only objects found by GlobalObjectId or hierarchy path are applied.',
-      applyAction: 'Apply and overwrite',
+      applyAction: 'Restore and overwrite',
       applying: 'Applying…',
       applyDone: 'Applied {objects} objects, {components} components, and {props} properties',
       applyDonePartial: 'Applied with unresolved items',
@@ -222,11 +299,11 @@ window.__ModuleLoader__.load({
       unresolved: 'Unresolved refs',
       missingSummary: 'Missing {objects} objects, {components} components, {properties} properties',
       prefabMismatch: 'The current editor mode does not match the snapshot. Apply it in the scene or prefab mode it was captured from.',
-      updateTitle: 'Update archive',
-      updateBody: 'Overwrite this archive with the current scene? The archive id stays the same.',
-      updateAction: 'Overwrite archive',
-      deleteTitle: 'Delete archive',
-      deleteBody: 'The archive moves to DSH_Snapshots/trash and can be restored from the project.',
+      updateTitle: 'Overwrite version',
+      updateBody: 'Overwrite this version with the current scene? The version id stays the same.',
+      updateAction: 'Overwrite version',
+      deleteTitle: 'Delete version',
+      deleteBody: 'The version moves to DSH_Snapshots/trash and can be restored from the project.',
       deleteAction: 'Move to trash',
       detailTitle: 'Snapshot contents',
       searchArchives: 'Search archive names, notes, or scenes…',
@@ -277,11 +354,87 @@ window.__ModuleLoader__.load({
       inspectHint: 'Inspect objects, components, and references',
       exportHint: 'Download the JSON snapshot',
       deleteHint: 'Move to trash',
-      updateHint: 'Overwrite this archive with the current scene',
+      updateHint: 'Overwrite this version with the current scene',
       bridgeOnline: 'Bridge online',
       bridgeVersion: 'Bridge version',
       snapshotCount: 'Archives',
       noCurrent: 'Not saved yet',
+      timeline: 'Version timeline',
+      today: 'Today',
+      yesterday: 'Yesterday',
+      earlier: 'Earlier',
+      justNow: 'just now',
+      minutesAgo: 'minutes ago',
+      hoursAgo: 'hours ago',
+      daysAgo: 'days ago',
+      pinned: 'Pinned',
+      pin: 'Pin',
+      unpin: 'Unpin',
+      moreActions: 'More actions',
+      restore: 'Restore',
+      restoreCurrent: 'Restore current',
+      viewDetails: 'View contents',
+      overviewTab: 'Overview',
+      objectsTab: 'Objects',
+      referencesTab: 'References',
+      scriptsTab: 'Scripts',
+      noReferences: 'No object references recorded',
+      noScripts: 'No scripts recorded',
+      referenceRecorded: 'Recorded',
+      referenceMissingTarget: 'No target recorded',
+      referenceHint: 'Whether a reference resolves is confirmed by the restore result.',
+      sessionApplied: 'Restored in this session',
+      savedState: 'Saved',
+      notSavedState: 'Current parameters are not saved',
+      sceneModified: 'Scene has unsaved changes',
+      sceneClean: 'Scene has no unsaved changes',
+      bridgePathCopied: 'Bridge package path copied',
+      copyBridgePath: 'Copy package path',
+      connectSteps: 'Connection steps',
+      moreMenu: 'More actions',
+      health: 'Health',
+      appliedAt: 'Restored',
+      containerPanel: 'Snapshot container',
+      containerTitle: 'Snapshot container',
+      containerSubtitle: 'Objects, components, references, and scripts in the current snapshot',
+      containerGrid: 'Object grid',
+      containerGraph: 'Relation graph',
+      containerCurrent: 'Current snapshot',
+      containerNoCurrent: 'No current working snapshot',
+      containerNoCurrentBody: 'Save the current state in the Unity snapshots panel first.',
+      containerRefresh: 'Refresh current snapshot',
+      containerLoading: 'Reading the current snapshot…',
+      containerGroups: 'root groups',
+      containerSelectHint: 'Select an object to inspect its components, references, and scripts.',
+      containerOpenGraph: 'Open in graph',
+      containerAggregate: 'Clusters',
+      containerObjectsLevel: 'Objects',
+      containerFocusLevel: 'Focus',
+      containerAllGroups: 'All root groups',
+      containerBack: 'Back',
+      containerShowScripts: 'Script nodes',
+      containerShowAssets: 'Asset nodes',
+      containerHops1: '1 hop',
+      containerHops2: '2 hops',
+      containerReverse: 'Incoming',
+      containerHideIsolated: 'Hide isolated',
+      containerEdgeAll: 'All references',
+      containerEdgeObject: 'Object references',
+      containerEdgeAsset: 'Asset references',
+      containerScriptFilter: 'All scripts',
+      containerOutgoing: 'Outgoing references',
+      containerIncoming: 'Incoming references',
+      containerNoComponents: 'No components',
+      containerNoRefs: 'No references recorded',
+      containerObjectNode: 'Object',
+      containerScriptNode: 'Script GUID',
+      containerAssetNode: 'Asset',
+      containerGroupNode: 'Root group',
+      containerNoMatches: 'No matching objects',
+      containerUnresolved: 'Unresolved',
+      containerClickGroup: 'Click a group to inspect objects',
+      containerClickObject: 'Click an object to focus',
+      containerCurrentMeta: 'Current snapshot',
     }
 
     const STYLE = `
@@ -448,25 +601,221 @@ window.__ModuleLoader__.load({
 .dsh-us-toast svg{flex:0 0 auto;margin-top:1px}
 .dsh-us-loading{display:flex;align-items:center;gap:8px;padding:26px 0;color:var(--dsw-alias-label-secondary);font-size:12px}
 .dsh-us-mono{font-family:var(--ds-font-family-code,ui-monospace,Consolas,monospace)}
+.dsh-us-safety{position:relative;display:flex;align-items:stretch;justify-content:space-between;gap:22px;padding:22px 24px;border:1px solid var(--dsw-alias-border-l2);border-left:3px solid var(--dsw-alias-border-l3);border-radius:14px;background:var(--dsw-alias-bg-layer-1);overflow:hidden}
+.dsh-us-safety.is-good{border-left-color:var(--dsw-alias-state-success-primary)}
+.dsh-us-safety.is-warn{border-left-color:var(--dsw-alias-state-warn-primary)}
+.dsh-us-safety.is-neutral{border-left-color:var(--dsw-alias-label-tertiary)}
+.dsh-us-safety-main{min-width:0;flex:1 1 auto}
+.dsh-us-safety-top{display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:var(--dsw-alias-label-secondary);font-size:12px}
+.dsh-us-safety-connection{display:inline-flex;align-items:center;gap:7px;font-weight:600;color:var(--dsw-alias-label-primary)}
+.dsh-us-safety-state{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-top:15px;font-size:19px;font-weight:650;line-height:1.25;letter-spacing:-.015em}
+.dsh-us-safety-state .is-good{color:var(--dsw-alias-state-success-primary)}
+.dsh-us-safety-state .is-warn{color:var(--dsw-alias-state-warn-primary)}
+.dsh-us-safety-sub{margin-top:6px;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.dsh-us-safety-path{margin-top:9px;color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:1.45;font-family:var(--ds-font-family-code,ui-monospace,Consolas,monospace);overflow-wrap:anywhere;max-width:720px}
+.dsh-us-safety-stats{display:flex;flex-wrap:wrap;gap:16px;margin-top:15px;color:var(--dsw-alias-label-secondary);font-size:11.5px}
+.dsh-us-safety-stats b{font-size:16px;font-weight:650;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums;margin-right:4px}
+.dsh-us-safety-actions{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:8px;flex:0 0 auto;min-width:154px}
+.dsh-us-safety-actions .dsh-us-btn{width:100%}
+.dsh-us-safety-links{display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap}
+.dsh-us-timeline{display:flex;flex-direction:column;gap:16px}
+.dsh-us-timeline-group{display:flex;flex-direction:column;gap:7px}
+.dsh-us-timeline-head{display:flex;align-items:center;gap:8px;color:var(--dsw-alias-label-tertiary);font-size:11px;font-weight:650;letter-spacing:.06em;text-transform:uppercase}
+.dsh-us-timeline-head::after{content:"";height:1px;flex:1 1 auto;background:var(--dsw-alias-border-l1)}
+.dsh-us-snap{position:relative;display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border:1px solid var(--dsw-alias-border-l2);border-left:3px solid var(--dsw-alias-border-l3);border-radius:11px;background:var(--dsw-alias-bg-layer-1);transition:background .12s ease,border-color .12s ease}
+.dsh-us-snap:hover{background:var(--dsw-alias-bg-layer-2);border-top-color:var(--dsw-alias-border-l4);border-right-color:var(--dsw-alias-border-l4);border-bottom-color:var(--dsw-alias-border-l4)}
+.dsh-us-snap.is-good{border-left-color:var(--dsw-alias-state-success-primary)}
+.dsh-us-snap.is-warn{border-left-color:var(--dsw-alias-state-warn-primary)}
+.dsh-us-snap.is-neutral{border-left-color:var(--dsw-alias-border-l3)}
+.dsh-us-snap-mark{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9px;font-size:13px;font-weight:700;flex:0 0 auto;margin-top:1px}
+.dsh-us-snap-mark.tone-0{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 12%,var(--dsw-alias-bg-layer-1));color:var(--dsw-alias-brand-primary)}
+.dsh-us-snap-mark.tone-1{background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 12%,var(--dsw-alias-bg-layer-1));color:var(--dsw-alias-state-success-primary)}
+.dsh-us-snap-mark.tone-2{background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 12%,var(--dsw-alias-bg-layer-1));color:var(--dsw-alias-state-warn-primary)}
+.dsh-us-snap-mark.tone-3{background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 12%,var(--dsw-alias-bg-layer-1));color:var(--dsw-alias-state-business-primary)}
+.dsh-us-snap-main{min-width:0;flex:1 1 auto}
+.dsh-us-snap-open{display:flex;align-items:center;gap:7px;flex-wrap:wrap;width:100%;padding:0;border:0;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:13.5px;font-weight:620;line-height:1.35;text-align:left;cursor:pointer}
+.dsh-us-snap-open:hover{color:var(--dsw-alias-brand-primary)}
+.dsh-us-snap-open:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:3px;border-radius:4px}
+.dsh-us-snap-title-text{overflow-wrap:anywhere}
+.dsh-us-snap-sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:1.4;margin-top:4px;overflow-wrap:anywhere}
+.dsh-us-snap-note{color:var(--dsw-alias-label-secondary);font-size:11.5px;line-height:1.45;margin-top:5px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dsh-us-snap-stats{display:flex;flex-wrap:wrap;gap:11px;margin-top:6px;color:var(--dsw-alias-label-secondary);font-size:11px}
+.dsh-us-snap-stats b{font-weight:650;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}
+.dsh-us-snap-actions{display:flex;align-items:center;gap:3px;flex:0 0 auto;padding-top:1px}
+.dsh-us-snap-actions .dsh-us-btn{height:30px}
+.dsh-us-snap-menu{position:relative}
+.dsh-us-menu{position:absolute;right:0;top:36px;z-index:30;min-width:190px;padding:5px;border:1px solid var(--dsw-alias-border-l2);border-radius:10px;background:var(--dsw-alias-bg-overlay);box-shadow:0 12px 32px var(--dsw-alias-bg-mask-2)}
+.dsh-us-menu-item{display:flex;align-items:center;gap:8px;width:100%;padding:8px 9px;border:0;border-radius:7px;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;text-align:left;cursor:pointer;white-space:nowrap}
+.dsh-us-menu-item:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}
+.dsh-us-menu-item.is-danger{color:var(--dsw-alias-state-error-primary)}
+.dsh-us-menu-item.is-danger:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover-danger)}
+.dsh-us-menu-item:disabled{opacity:.45;cursor:default}
+.dsh-us-menu-sep{height:1px;margin:4px 3px;background:var(--dsw-alias-border-l1)}
+.dsh-us-snap-pin{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:7px;background:transparent;color:var(--dsw-alias-label-tertiary);cursor:pointer}
+.dsh-us-snap-pin:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}
+.dsh-us-snap-pin.is-pinned{color:var(--dsw-alias-state-warn-primary)}
+.dsh-us-result{display:flex;align-items:flex-start;gap:10px;margin-bottom:16px;padding:12px 13px;border:1px solid color-mix(in srgb,var(--dsw-alias-state-success-primary) 24%,var(--dsw-alias-border-l2));border-radius:10px;background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 7%,var(--dsw-alias-bg-layer-1));color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.5}
+.dsh-us-result.is-warn{border-color:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 28%,var(--dsw-alias-border-l2));background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 7%,var(--dsw-alias-bg-layer-1))}
+.dsh-us-result-main{min-width:0;flex:1 1 auto}
+.dsh-us-result-title{color:var(--dsw-alias-label-primary);font-weight:650}
+.dsh-us-result-stats{display:flex;flex-wrap:wrap;gap:11px;margin-top:5px;font-size:11px}
+.dsh-us-result-stats b{font-weight:650;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}
+.dsh-us-result details{margin-top:6px}
+.dsh-us-result summary{cursor:pointer;color:var(--dsw-alias-label-secondary);font-size:11px}
+.dsh-us-offline-steps{display:flex;flex-direction:column;gap:0;margin-top:18px}
+.dsh-us-offline-step{display:flex;align-items:flex-start;gap:11px;padding:10px 0;border-bottom:1px solid var(--dsw-alias-border-l1)}
+.dsh-us-offline-step:last-child{border-bottom:0}
+.dsh-us-offline-step .dsh-us-step-num{margin:0;flex:0 0 auto}
+.dsh-us-offline-step p{margin:0;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.55}
+.dsh-us-diag-details{margin-top:18px;border:1px solid var(--dsw-alias-border-l2);border-radius:9px;background:var(--dsw-alias-bg-layer-2);padding:9px 11px}
+.dsh-us-diag-details summary{cursor:pointer;color:var(--dsw-alias-label-secondary);font-size:11.5px;font-weight:600}
+.dsh-us-container-page .dsh-us-header{margin-bottom:18px}
+.dsh-us-container-stats{display:flex;align-items:center;flex-wrap:wrap;gap:0;padding:12px 16px;border:1px solid var(--dsw-alias-border-l2);border-radius:11px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font-size:11px}
+.dsh-us-container-stats span{display:inline-flex;align-items:baseline;gap:5px;padding:0 18px;border-right:1px solid var(--dsw-alias-border-l1)}
+.dsh-us-container-stats span:first-child{padding-left:2px}
+.dsh-us-container-stats span:last-child{border-right:0}
+.dsh-us-container-stats b{font-size:19px;font-weight:680;color:var(--dsw-alias-label-primary);font-variant-numeric:tabular-nums}
+.dsh-us-container-stats .is-warn{color:var(--dsw-alias-state-warn-primary)}
+.dsh-us-container-stats .is-warn b{color:var(--dsw-alias-state-warn-primary)}
+.dsh-us-container-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0 16px}
+.dsh-us-container-modes{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--dsw-alias-border-l2);border-radius:9px;background:var(--dsw-alias-bg-layer-1)}
+.dsh-us-container-mode{display:inline-flex;align-items:center;gap:6px;height:29px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:11.5px;cursor:pointer}
+.dsh-us-container-mode:hover{color:var(--dsw-alias-label-primary)}
+.dsh-us-container-mode.is-active{background:var(--dsw-alias-bg-layer-3);color:var(--dsw-alias-label-primary);font-weight:600}
+.dsh-us-container-filters{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.dsh-us-search.is-compact{min-width:190px;max-width:300px;height:31px}
+.dsh-us-container-select{height:31px;max-width:210px;padding:0 25px 0 9px;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:11px;cursor:pointer}
+.dsh-us-container-grid-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.dsh-us-container-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
+.dsh-us-container-group{padding:12px;border:1px solid var(--dsw-alias-border-l2);border-radius:11px;background:var(--dsw-alias-bg-layer-1);min-width:0}
+.dsh-us-container-group-head{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;font-size:12px;font-weight:620;color:var(--dsw-alias-label-primary)}
+.dsh-us-container-group-head b{font-size:11px;padding:1px 6px;border-radius:999px;background:var(--dsw-alias-bg-layer-3);color:var(--dsw-alias-label-secondary);font-weight:600}
+.dsh-us-container-group-meta{width:100%;color:var(--dsw-alias-label-tertiary);font-size:10px;font-weight:400}
+.dsh-us-object-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(25px,1fr));gap:5px;margin-top:9px}
+.dsh-us-object-tile{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;height:29px;padding:3px;border:1px solid color-mix(in srgb,var(--dsh-us-node-color) 30%,var(--dsw-alias-border-l2));border-radius:5px;background:color-mix(in srgb,var(--dsh-us-node-color) 7%,var(--dsw-alias-bg-layer-1));color:var(--dsh-us-node-color);cursor:pointer;overflow:hidden}
+.dsh-us-object-tile:hover{background:color-mix(in srgb,var(--dsh-us-node-color) 15%,var(--dsw-alias-bg-layer-1))}
+.dsh-us-object-tile.is-selected{border-color:var(--dsw-alias-brand-primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--dsw-alias-brand-primary) 25%,transparent)}
+.dsh-us-object-tile-bars{display:flex;align-items:flex-end;gap:2px;height:9px}
+.dsh-us-object-tile-bar{display:block;width:2px;height:6px;border-radius:1px;background:currentColor;opacity:.78}
+.dsh-us-object-tile-bar:nth-child(2){height:8px;opacity:.62}
+.dsh-us-object-tile-bar:nth-child(3){height:5px;opacity:.48}
+.dsh-us-object-tile-bar:nth-child(4){height:7px;opacity:.36}
+.dsh-us-object-tile-dots{display:flex;align-items:center;gap:2px;height:4px}
+.dsh-us-object-tile-dots i{width:3px;height:3px;border-radius:50%;background:var(--dsw-alias-state-business-primary);opacity:.85}
+.dsh-us-container-inspector{position:sticky;top:18px;padding:15px;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1);min-width:0}
+.dsh-us-container-inspector.is-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:170px;color:var(--dsw-alias-label-tertiary);text-align:center;font-size:11.5px;line-height:1.5}
+.dsh-us-container-inspector.is-empty p{margin:0;max-width:240px}
+.dsh-us-container-inspector-head{display:flex;align-items:flex-start;justify-content:space-between;gap:9px}
+.dsh-us-container-inspector-eyebrow{color:var(--dsw-alias-label-tertiary);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.dsh-us-container-inspector h2{margin:4px 0 0;font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+.dsh-us-container-path{margin-top:4px;color:var(--dsw-alias-label-tertiary);font-size:10px;font-family:var(--ds-font-family-code,ui-monospace,Consolas,monospace);overflow-wrap:anywhere}
+.dsh-us-container-chips{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.dsh-us-container-section{margin-top:15px;padding-top:12px;border-top:1px solid var(--dsw-alias-border-l1)}
+.dsh-us-container-section h3{margin:0 0 7px;color:var(--dsw-alias-label-secondary);font-size:10.5px;font-weight:650;text-transform:uppercase;letter-spacing:.06em}
+.dsh-us-container-empty-row{color:var(--dsw-alias-label-tertiary);font-size:10.5px;line-height:1.45;padding:3px 0}
+.dsh-us-container-component{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:5px 0;font-size:11px;border-bottom:1px solid var(--dsw-alias-border-l1)}
+.dsh-us-container-component:last-child{border-bottom:0}
+.dsh-us-container-component code{color:var(--dsw-alias-label-tertiary);font-size:9.5px;font-family:var(--ds-font-family-code,ui-monospace,Consolas,monospace)}
+.dsh-us-container-ref{display:flex;flex-direction:column;gap:2px;padding:5px 0;border-bottom:1px solid var(--dsw-alias-border-l1)}
+.dsh-us-container-ref:last-child{border-bottom:0}
+.dsh-us-container-ref-name{color:var(--dsw-alias-label-primary);font-size:10.5px;font-weight:600}
+.dsh-us-container-ref-target{color:var(--dsw-alias-label-tertiary);font-size:9.5px;line-height:1.4;overflow-wrap:anywhere;font-family:var(--ds-font-family-code,ui-monospace,Consolas,monospace)}
+.dsh-us-container-script{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:4px 0;font-size:10.5px}
+.dsh-us-container-script code{color:var(--dsw-alias-label-tertiary);font-size:9.5px}
+.dsh-us-container-graph-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.dsh-us-container-graph-main{min-width:0}
+.dsh-us-graph-controls{margin-bottom:10px}
+.dsh-us-graph-levels{display:flex;align-items:center;gap:2px;flex-wrap:wrap;border-bottom:1px solid var(--dsw-alias-border-l2);margin-bottom:8px}
+.dsh-us-graph-level{padding:7px 9px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;cursor:pointer}
+.dsh-us-graph-level:hover{color:var(--dsw-alias-label-primary)}
+.dsh-us-graph-level.is-active{border-bottom-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary);font-weight:600}
+.dsh-us-graph-level:disabled{opacity:.45;cursor:default}
+.dsh-us-graph-toggles{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.dsh-us-container-toggle{height:26px;padding:0 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:6px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font:inherit;font-size:10.5px;cursor:pointer}
+.dsh-us-container-toggle:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dsh-us-container-toggle.is-on{border-color:color-mix(in srgb,var(--dsw-alias-brand-primary) 35%,var(--dsw-alias-border-l2));background:color-mix(in srgb,var(--dsw-alias-brand-primary) 8%,var(--dsw-alias-bg-layer-1));color:var(--dsw-alias-brand-primary)}
+.dsh-us-hop-switch{display:inline-flex;align-items:center;gap:1px;padding:2px;border:1px solid var(--dsw-alias-border-l2);border-radius:6px}
+.dsh-us-hop-switch button{height:22px;padding:0 7px;border:0;border-radius:4px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:10px;cursor:pointer}
+.dsh-us-hop-switch button.is-active{background:var(--dsw-alias-bg-layer-3);color:var(--dsw-alias-label-primary);font-weight:600}
+.dsh-us-graph-breadcrumb{display:flex;align-items:center;gap:5px;flex-wrap:wrap;color:var(--dsw-alias-label-tertiary);font-size:10.5px;margin-bottom:8px}
+.dsh-us-graph-breadcrumb button{padding:0;border:0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:10.5px;cursor:pointer}
+.dsh-us-graph-breadcrumb button:hover{color:var(--dsw-alias-brand-primary)}
+.dsh-us-graph-breadcrumb .is-current{color:var(--dsw-alias-label-primary);font-weight:600}
+.dsh-us-graph-canvas{border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1);overflow:hidden;min-height:430px}
+.dsh-us-graph-svg{display:block;width:100%;height:auto;min-height:430px;font-family:inherit}
+.dsh-us-graph-node:focus{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:3px;border-radius:4px}
+.dsh-us-graph-label{font-size:10px;fill:var(--dsw-alias-label-secondary);pointer-events:none}
+.dsh-us-graph-count{font-size:13px;font-weight:700;fill:var(--dsw-alias-label-primary);pointer-events:none}
+.dsh-us-graph-sub{font-size:9px;fill:var(--dsw-alias-label-tertiary);pointer-events:none}
+.dsh-us-container-offline{display:flex;flex-direction:column;align-items:center;text-align:center;gap:9px;margin-top:26px;padding:34px 18px;border:1px solid var(--dsw-alias-border-l2);border-radius:14px;background:var(--dsw-alias-bg-layer-1)}
+.dsh-us-container-offline-icon{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:var(--dsw-alias-bg-layer-3);color:var(--dsw-alias-label-secondary)}
+.dsh-us-container-offline h2{margin:0;font-size:18px}
+.dsh-us-container-offline p{margin:0;max-width:420px;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.55}
+.dsh-us-container-actions{display:flex;gap:8px;margin-top:5px}
+.dsh-us-container-loading{display:flex;align-items:center;justify-content:center;gap:8px;min-height:220px;color:var(--dsw-alias-label-secondary);font-size:12px}
+.dsh-us-drawer-overlay{position:fixed;inset:0;z-index:1000;display:flex;justify-content:flex-end;background:var(--dsw-alias-bg-mask-1)}
+.dsh-us-drawer{width:min(600px,100vw);height:100%;display:flex;flex-direction:column;border-left:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-overlay);box-shadow:-20px 0 60px var(--dsw-alias-bg-mask-2);outline:none}
+.dsh-us-drawer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:18px 20px 14px;border-bottom:1px solid var(--dsw-alias-border-l2);flex:0 0 auto}
+.dsh-us-drawer-head h2{margin:0;font-size:16px;font-weight:650;line-height:1.35;overflow-wrap:anywhere}
+.dsh-us-drawer-head p{margin:5px 0 0;color:var(--dsw-alias-label-secondary);font-size:11.5px;line-height:1.5;overflow-wrap:anywhere}
+.dsh-us-drawer-body{min-height:0;overflow:auto;padding:16px 20px;flex:1 1 auto}
+.dsh-us-drawer-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);flex:0 0 auto}
+.dsh-us-tabs{display:flex;align-items:center;gap:2px;border-bottom:1px solid var(--dsw-alias-border-l2);margin-bottom:15px;overflow:auto}
+.dsh-us-tab{padding:8px 10px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+.dsh-us-tab:hover{color:var(--dsw-alias-label-primary)}
+.dsh-us-tab.is-active{border-bottom-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-brand-primary);font-weight:600}
+.dsh-us-ref-row{display:flex;flex-direction:column;gap:3px;padding:9px 10px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;margin-bottom:6px;background:var(--dsw-alias-bg-layer-1)}
+.dsh-us-ref-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:11.5px;font-weight:600}
+.dsh-us-ref-target{color:var(--dsw-alias-brand-primary);font-size:11px;line-height:1.45;overflow-wrap:anywhere;font-family:var(--ds-font-family-code,ui-monospace,Consolas,monospace)}
+.dsh-us-ref-target.is-missing{color:var(--dsw-alias-label-tertiary)}
+.dsh-us-ref-object{color:var(--dsw-alias-label-tertiary);font-size:10.5px;overflow-wrap:anywhere}
+.dsh-us-script-table{display:flex;flex-direction:column;gap:6px}
+.dsh-us-script-card{padding:9px 10px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-layer-1)}
+.dsh-us-script-card b{display:block;font-size:11.5px;font-weight:600;overflow-wrap:anywhere}
+.dsh-us-script-card code{display:block;margin-top:3px;color:var(--dsw-alias-label-tertiary);font-size:10.5px;overflow-wrap:anywhere}
+.dsh-us-script-card span{display:block;margin-top:2px;color:var(--dsw-alias-label-tertiary);font-size:10.5px;overflow-wrap:anywhere}
 @media (max-width:820px){
   .dsh-us-page{padding:calc(var(--dsh-frame-top-clearance,0px) + 18px) 18px 56px}
   .dsh-us-hero{flex-direction:column;gap:18px;padding:20px}
   .dsh-us-hero-actions{flex-direction:row;align-items:center;justify-content:flex-start;min-width:0;flex-wrap:wrap}
+  .dsh-us-safety{flex-direction:column;gap:16px;padding:18px}
+  .dsh-us-safety-actions{flex-direction:row;align-items:center;justify-content:flex-start;min-width:0;flex-wrap:wrap}
+  .dsh-us-safety-actions .dsh-us-btn{width:auto}
   .dsh-us-offline-grid{grid-template-columns:1fr}
   .dsh-us-steps{grid-template-columns:1fr}
   .dsh-us-snap{flex-wrap:wrap}
-  .dsh-us-snap-actions{width:100%;justify-content:flex-end;border-top:1px solid var(--dsw-alias-border-l1);padding-top:9px;margin-top:1px}
+  .dsh-us-snap-actions{width:100%;justify-content:flex-end;border-top:1px solid var(--dsw-alias-border-l1);padding-top:8px;margin-top:1px}
   .dsh-us-detail-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dsh-us-drawer{width:100vw}
+  .dsh-us-container-grid-layout,.dsh-us-container-graph-layout{grid-template-columns:1fr}
+  .dsh-us-container-inspector{position:static}
+  .dsh-us-container-groups{grid-template-columns:1fr}
+  .dsh-us-graph-canvas,.dsh-us-graph-svg{min-height:360px}
 }
 @media (max-width:560px){
   .dsh-us-header{flex-direction:column;gap:12px}
   .dsh-us-header-tools{width:100%;justify-content:flex-end}
   .dsh-us-title{font-size:22px}
   .dsh-us-hero h2{font-size:19px}
+  .dsh-us-safety-state{font-size:17px;margin-top:12px}
+  .dsh-us-safety-stats{gap:11px}
+  .dsh-us-safety-actions{flex-direction:column;align-items:stretch}
+  .dsh-us-safety-actions .dsh-us-btn{width:100%}
   .dsh-us-current-top{flex-direction:column}
   .dsh-us-current-actions{justify-content:flex-start}
   .dsh-us-modal-foot{flex-wrap:wrap}
   .dsh-us-modal-foot .dsh-us-hint{flex-basis:100%;margin:0 0 4px}
+  .dsh-us-snap-actions .dsh-us-btn{flex:1 1 auto}
+  .dsh-us-timeline-head{margin-top:2px}
+  .dsh-us-container-stats{padding:10px 12px;gap:2px}
+  .dsh-us-container-stats span{padding:0 9px;font-size:10px}
+  .dsh-us-container-stats b{font-size:15px}
+  .dsh-us-container-toolbar{align-items:stretch;flex-direction:column}
+  .dsh-us-container-modes{width:100%}
+  .dsh-us-container-mode{flex:1 1 0;justify-content:center}
+  .dsh-us-container-filters{display:grid;grid-template-columns:1fr;width:100%}
+  .dsh-us-search.is-compact,.dsh-us-container-select{max-width:none;width:100%}
+  .dsh-us-container-inspector{padding:13px}
 }
 `
 
@@ -514,6 +863,104 @@ window.__ModuleLoader__.load({
       if (value < 1024) return `${value} B`
       if (value < 1024 * 1024) return `${(value / 1024).toFixed(1)} KB`
       return `${(value / (1024 * 1024)).toFixed(1)} MB`
+    }
+
+    /**
+     * Format an ISO date with seconds for a tooltip.
+     * @param {string} iso - ISO timestamp.
+     * @returns {string} full local date text.
+     */
+    function formatFullDate(iso) {
+      if (!iso) return '—'
+      const date = new Date(iso)
+      if (Number.isNaN(date.getTime())) return String(iso)
+      return date.toLocaleString()
+    }
+
+    /**
+     * Format an ISO timestamp relative to now.
+     * @param {string} iso - ISO timestamp.
+     * @param {(key: string) => string} t - translator.
+     * @returns {string} relative time.
+     */
+    function relativeTime(iso, t) {
+      if (!iso) return '—'
+      const date = new Date(iso)
+      if (Number.isNaN(date.getTime())) return String(iso)
+      const minutes = Math.max(0, Math.floor((Date.now() - date.getTime()) / 60000))
+      if (minutes < 1) return t('justNow')
+      if (minutes < 60) return `${minutes} ${t('minutesAgo')}`
+      const hours = Math.floor(minutes / 60)
+      if (hours < 24) return `${hours} ${t('hoursAgo')}`
+      return `${Math.floor(hours / 24)} ${t('daysAgo')}`
+    }
+
+    /**
+     * Classify an ISO timestamp into a local calendar bucket.
+     * @param {string} iso - ISO timestamp.
+     * @returns {'today'|'yesterday'|'earlier'} bucket key.
+     */
+    function dayBucket(iso) {
+      const date = new Date(iso)
+      if (Number.isNaN(date.getTime())) return 'earlier'
+      const startOfToday = new Date()
+      startOfToday.setHours(0, 0, 0, 0)
+      const startOfYesterday = new Date(startOfToday)
+      startOfYesterday.setDate(startOfYesterday.getDate() - 1)
+      if (date >= startOfToday) return 'today'
+      if (date >= startOfYesterday) return 'yesterday'
+      return 'earlier'
+    }
+
+    /**
+     * Build a deterministic scene mark and tone class.
+     * @param {string} name - scene name.
+     * @returns {{letter: string, tone: string}} mark data.
+     */
+    function sceneMark(name) {
+      const text = String(name || '?').trim() || '?'
+      let hash = 0
+      for (let index = 0; index < text.length; index++) hash = (hash * 31 + text.charCodeAt(index)) >>> 0
+      return { letter: text.charAt(0).toUpperCase(), tone: `tone-${hash % 4}` }
+    }
+
+    /**
+     * Count unresolved items in an apply report.
+     * @param {any} report - apply report.
+     * @returns {number} total issue count.
+     */
+    function reportIssueCount(report) {
+      if (!report) return 0
+      return (report.missingObjects ?? 0)
+        + (report.missingComponents ?? 0)
+        + (report.missingProperties ?? 0)
+        + (report.unresolvedReferences ?? 0)
+    }
+
+    /**
+     * Read pinned snapshot ids from localStorage.
+     * @returns {string[]} pinned ids.
+     */
+    function loadPins() {
+      try {
+        const value = JSON.parse(localStorage.getItem('dsh.unity-snapshot.pins.v1') || '[]')
+        return Array.isArray(value) ? value.filter(item => typeof item === 'string') : []
+      } catch {
+        return []
+      }
+    }
+
+    /**
+     * Persist pinned snapshot ids.
+     * @param {string[]} pins - pinned ids.
+     * @returns {void}
+     */
+    function savePins(pins) {
+      try {
+        localStorage.setItem('dsh.unity-snapshot.pins.v1', JSON.stringify(pins))
+      } catch {
+        /* storage may be unavailable */
+      }
     }
 
     /**
@@ -692,6 +1139,35 @@ window.__ModuleLoader__.load({
             h('path', { key: 'b', d: 'm8.5 12 2.4 2.4 4.6-5' }),
           ]
           break
+        case 'star':
+          children = [h('path', { key: 'a', d: 'm12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z' })]
+          break
+        case 'star-filled':
+          children = [h('path', { key: 'a', d: 'm12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z', fill: 'currentColor', stroke: 'none' })]
+          break
+        case 'network':
+          children = [
+            h('circle', { key: 'a', cx: 6, cy: 7, r: 2.2 }),
+            h('circle', { key: 'b', cx: 18, cy: 7, r: 2.2 }),
+            h('circle', { key: 'c', cx: 12, cy: 18, r: 2.2 }),
+            h('path', { key: 'd', d: 'M8 7h8M7 9l4 7M17 9l-4 7' }),
+          ]
+          break
+        case 'grid':
+          children = [
+            h('rect', { key: 'a', x: 4, y: 4, width: 7, height: 7, rx: 1.5 }),
+            h('rect', { key: 'b', x: 13, y: 4, width: 7, height: 7, rx: 1.5 }),
+            h('rect', { key: 'c', x: 4, y: 13, width: 7, height: 7, rx: 1.5 }),
+            h('rect', { key: 'd', x: 13, y: 13, width: 7, height: 7, rx: 1.5 }),
+          ]
+          break
+        case 'more':
+          children = [
+            h('circle', { key: 'a', cx: 5, cy: 12, r: 1.4, fill: 'currentColor', stroke: 'none' }),
+            h('circle', { key: 'b', cx: 12, cy: 12, r: 1.4, fill: 'currentColor', stroke: 'none' }),
+            h('circle', { key: 'c', cx: 19, cy: 12, r: 1.4, fill: 'currentColor', stroke: 'none' }),
+          ]
+          break
         default:
           children = [h('circle', { key: 'a', cx: 12, cy: 12, r: 8 })]
       }
@@ -826,6 +1302,95 @@ window.__ModuleLoader__.load({
     }
 
     /**
+     * Render a right-side detail drawer with Escape and focus handling.
+     * @param {any} props - drawer props.
+     * @returns {any} drawer element.
+     */
+    function Drawer({ title, subtitle, onClose, children, footer, closeLabel = 'Close' }) {
+      const panelRef = useRef(null)
+      const closeRef = useRef(null)
+      const onCloseRef = useRef(onClose)
+      onCloseRef.current = onClose
+
+      useEffect(() => {
+        const previous = document.activeElement
+        const onKey = (event) => {
+          if (event.key === 'Escape') {
+            event.preventDefault()
+            event.stopPropagation()
+            onCloseRef.current()
+            return
+          }
+          if (event.key !== 'Tab') return
+          const panel = panelRef.current
+          if (!panel) return
+          const nodes = Array.from(panel.querySelectorAll(
+            'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+          ))
+          if (nodes.length === 0) {
+            event.preventDefault()
+            panel.focus()
+            return
+          }
+          const first = nodes[0]
+          const last = nodes[nodes.length - 1]
+          if (!panel.contains(document.activeElement)) {
+            event.preventDefault()
+            first.focus()
+            return
+          }
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault()
+            last.focus()
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault()
+            first.focus()
+          }
+        }
+        document.addEventListener('keydown', onKey, true)
+        const timer = setTimeout(() => {
+          const panel = panelRef.current
+          if (!panel) return
+          const target = panel.querySelector('button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled])')
+          if (target && typeof target.focus === 'function') target.focus()
+          else if (closeRef.current && !closeRef.current.disabled) closeRef.current.focus()
+          else panel.focus()
+        }, 30)
+        return () => {
+          document.removeEventListener('keydown', onKey, true)
+          clearTimeout(timer)
+          if (previous && previous !== document.body && typeof previous.focus === 'function') previous.focus()
+        }
+      }, [])
+
+      return h('div', {
+        className: 'dsh-us-drawer-overlay',
+        onMouseDown: (event) => { if (event.target === event.currentTarget) onCloseRef.current() },
+      }, h('aside', {
+        ref: panelRef,
+        className: 'dsh-us-drawer',
+        role: 'dialog',
+        'aria-modal': 'true',
+        'aria-label': title,
+        tabIndex: -1,
+      },
+      h('div', { className: 'dsh-us-drawer-head' },
+        h('div', null,
+          h('h2', null, title),
+          subtitle ? h('p', null, subtitle) : null),
+        h('button', {
+          ref: closeRef,
+          type: 'button',
+          className: 'dsh-us-icon-btn',
+          'aria-label': closeLabel,
+          title: closeLabel,
+          onClick: () => onCloseRef.current(),
+        }, h(Icon, { name: 'close', size: 16 }))),
+      h('div', { className: 'dsh-us-drawer-body' }, children),
+      footer ? h('div', { className: 'dsh-us-drawer-foot' }, footer) : null))
+    }
+
+    /**
      * Render one tag.
      * @param {any} props - tag props.
      * @returns {any} tag element.
@@ -863,34 +1428,130 @@ window.__ModuleLoader__.load({
      * @param {any} props - row props.
      * @returns {any} row element.
      */
-    function SnapshotRow({ snapshot, t, busy, onApply, onInspect, onUpdate, onExport, onDelete }) {
-      const note = snapshot.note ? snapshot.note : t('noNote')
-      return h('div', { className: 'dsh-us-snap' },
-        h('div', { className: 'dsh-us-snap-icon' }, h(Icon, { name: 'archive', size: 17 })),
+    function SnapshotRow({
+      snapshot, t, busy, pinned, applyInfo,
+      onApply, onInspect, onUpdate, onExport, onDelete, onTogglePin,
+    }) {
+      const [menuOpen, setMenuOpen] = useState(false)
+      const menuRef = useRef(null)
+      const triggerRef = useRef(null)
+      const updatedAt = snapshot.updatedAt || snapshot.createdAt
+      const mark = sceneMark(snapshot.sceneName || snapshot.scenePath || snapshot.name)
+      const issues = reportIssueCount(applyInfo?.report)
+      const totalRefs = snapshot.referenceCount ?? 0
+      const unresolvedRefs = applyInfo?.report?.unresolvedReferences ?? 0
+      const resolvedRefs = Math.max(0, totalRefs - unresolvedRefs)
+      const stateClass = !applyInfo ? 'is-neutral' : issues > 0 ? 'is-warn' : 'is-good'
+
+      useEffect(() => {
+        const onOtherMenu = (event) => {
+          if (event.detail?.id !== snapshot.id) setMenuOpen(false)
+        }
+        document.addEventListener('dsh-us-menu-open', onOtherMenu)
+        return () => document.removeEventListener('dsh-us-menu-open', onOtherMenu)
+      }, [snapshot.id])
+
+      useEffect(() => {
+        if (menuOpen && typeof document.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+          document.dispatchEvent(new CustomEvent('dsh-us-menu-open', { detail: { id: snapshot.id } }))
+        }
+      }, [menuOpen, snapshot.id])
+
+      useEffect(() => {
+        if (!menuOpen) return undefined
+        const onPointer = (event) => {
+          if (menuRef.current?.contains(event.target) || triggerRef.current?.contains(event.target)) return
+          setMenuOpen(false)
+        }
+        const onKey = (event) => {
+          if (event.key !== 'Escape') return
+          event.preventDefault()
+          setMenuOpen(false)
+          if (triggerRef.current) triggerRef.current.focus()
+        }
+        document.addEventListener('mousedown', onPointer)
+        document.addEventListener('keydown', onKey)
+        return () => {
+          document.removeEventListener('mousedown', onPointer)
+          document.removeEventListener('keydown', onKey)
+        }
+      }, [menuOpen])
+
+      const menuItem = (icon, label, action, danger) => h('button', {
+        type: 'button',
+        role: 'menuitem',
+        className: `dsh-us-menu-item${danger ? ' is-danger' : ''}`,
+        disabled: busy,
+        onClick: () => {
+          setMenuOpen(false)
+          if (triggerRef.current) triggerRef.current.focus()
+          action()
+        },
+      }, h(Icon, { name: icon, size: 14 }), h('span', null, label))
+
+      return h('div', { className: `dsh-us-snap ${stateClass}` },
+        h('div', { className: `dsh-us-snap-mark ${mark.tone}` }, mark.letter),
         h('div', { className: 'dsh-us-snap-main' },
-          h('div', { className: 'dsh-us-snap-title' },
-            h('span', null, snapshot.name || snapshot.id),
-            snapshot.selectionOnly ? h(Tag, null, t('selectionOnly')) : null,
-            snapshot.prefabStage ? h(Tag, { tone: 'warn' }, t('prefabStage')) : null),
+          h('button', {
+            type: 'button',
+            className: 'dsh-us-snap-open',
+            onClick: () => onInspect(snapshot),
+            title: t('viewDetails'),
+          },
+          h('span', { className: 'dsh-us-snap-title-text' }, snapshot.name || snapshot.id),
+          pinned ? h(Tag, { tone: 'brand' }, t('pinned')) : null,
+          snapshot.selectionOnly ? h(Tag, null, t('selectionOnly')) : null,
+          snapshot.prefabStage ? h(Tag, { tone: 'warn' }, t('prefabStage')) : null),
           h('div', { className: 'dsh-us-snap-sub' },
             h(Icon, { name: 'cube', size: 12 }),
             h('span', null, snapshot.sceneName || snapshot.scenePath || t('unknown')),
             h('span', null, '·'),
-            h('span', null, formatDate(snapshot.updatedAt || snapshot.createdAt)),
+            h('span', { title: formatFullDate(updatedAt) }, relativeTime(updatedAt, t)),
             h('span', null, '·'),
             h('span', null, formatBytes(snapshot.sizeBytes))),
-          h('div', { className: 'dsh-us-snap-note' }, note),
+          snapshot.note ? h('div', { className: 'dsh-us-snap-note' }, snapshot.note) : null,
           h('div', { className: 'dsh-us-snap-stats' },
             h('span', null, h('b', null, snapshot.objectCount ?? 0), ' ', t('objects')),
             h('span', null, h('b', null, snapshot.componentCount ?? 0), ' ', t('components')),
             h('span', null, h('b', null, snapshot.referenceCount ?? 0), ' ', t('references')),
-            h('span', null, h('b', null, snapshot.scriptCount ?? 0), ' ', t('scripts')))),
+            h('span', null, h('b', null, snapshot.scriptCount ?? 0), ' ', t('scripts')),
+            applyInfo
+              ? h('span', { className: `dsh-us-chip${issues > 0 ? ' is-warn' : ''}` },
+                issues > 0
+                  ? `${t('missing')} ${issues}`
+                  : totalRefs > 0 ? `${t('references')} ${resolvedRefs}/${totalRefs}` : t('sessionApplied'))
+              : null)),
         h('div', { className: 'dsh-us-snap-actions' },
-          h(Button, { variant: 'primary', size: 'small', icon: 'play', onClick: () => onApply(snapshot), disabled: busy }, t('apply')),
-          h(IconButton, { icon: 'eye', label: t('inspectHint'), onClick: () => onInspect(snapshot), disabled: busy }),
-          h(IconButton, { icon: 'update', label: t('updateHint'), onClick: () => onUpdate(snapshot), disabled: busy }),
-          h(IconButton, { icon: 'download', label: t('exportHint'), onClick: () => onExport(snapshot), disabled: busy }),
-          h(IconButton, { icon: 'trash', label: t('deleteHint'), onClick: () => onDelete(snapshot), disabled: busy, danger: true })))
+          h(Button, { variant: 'primary', size: 'small', icon: 'play', onClick: () => onApply(snapshot), disabled: busy }, t('restore')),
+          h('button', {
+            type: 'button',
+            className: `dsh-us-snap-pin${pinned ? ' is-pinned' : ''}`,
+            title: pinned ? t('unpin') : t('pin'),
+            'aria-label': pinned ? t('unpin') : t('pin'),
+            'aria-pressed': pinned,
+            disabled: busy,
+            onClick: () => onTogglePin(snapshot.id),
+          }, h(Icon, { name: pinned ? 'star-filled' : 'star', size: 15 })),
+          h('div', { className: 'dsh-us-snap-menu', ref: menuRef },
+            h('button', {
+              ref: triggerRef,
+              type: 'button',
+              className: 'dsh-us-icon-btn',
+              title: t('moreActions'),
+              'aria-label': t('moreActions'),
+              'aria-haspopup': 'menu',
+              'aria-expanded': menuOpen,
+              disabled: busy,
+              onClick: () => setMenuOpen(value => !value),
+            }, h(Icon, { name: 'more', size: 16 })),
+            menuOpen
+              ? h('div', { className: 'dsh-us-menu', role: 'menu' },
+                menuItem('eye', t('viewDetails'), () => onInspect(snapshot)),
+                menuItem('update', t('updateHint'), () => onUpdate(snapshot)),
+                menuItem('download', t('exportHint'), () => onExport(snapshot)),
+                h('div', { className: 'dsh-us-menu-sep', key: 'sep' }),
+                menuItem('trash', t('deleteHint'), () => onDelete(snapshot), true))
+              : null)))
     }
 
     /**
@@ -917,8 +1578,29 @@ window.__ModuleLoader__.load({
       const [settingsUrl, setSettingsUrl] = useState(bridge)
       const [settingsChecking, setSettingsChecking] = useState(false)
       const [report, setReport] = useState(null)
+      const [pins, setPins] = useState(loadPins)
+      const [lastApply, setLastApply] = useState({})
+      const [detailTab, setDetailTab] = useState('overview')
+      const detailRequestRef = useRef(0)
 
       const online = status?.online === true
+
+      const togglePin = useCallback((id) => {
+        setPins((current) => {
+          const next = current.includes(id) ? current.filter(item => item !== id) : [...current, id]
+          savePins(next)
+          return next
+        })
+      }, [])
+
+      const forgetApply = useCallback((id) => {
+        setLastApply((current) => {
+          if (!(id in current)) return current
+          const next = { ...current }
+          delete next[id]
+          return next
+        })
+      }, [])
 
       const refresh = useCallback(async (manual = false) => {
         if (manual) setChecking(true)
@@ -970,15 +1652,19 @@ window.__ModuleLoader__.load({
         }
       }, [busy])
 
-      const saveCurrent = useCallback(() => run('save', async () => {
-        await api(bridge, '/api/snapshots', {
-          method: 'POST',
-          body: { archive: false },
-          timeout: 60000,
+      const saveCurrent = useCallback(() => {
+        setReport(null)
+        return run('save', async () => {
+          await api(bridge, '/api/snapshots', {
+            method: 'POST',
+            body: { archive: false },
+            timeout: 60000,
+          })
+          forgetApply('current')
+          setToast({ kind: 'ok', text: t('toastSaved') })
+          await refresh(false)
         })
-        setToast({ kind: 'ok', text: t('toastSaved') })
-        await refresh(false)
-      }), [bridge, refresh, run, t])
+      }, [bridge, forgetApply, refresh, run, t])
 
       const openArchive = useCallback(() => {
         const sceneName = status?.scene?.name || t('unknown')
@@ -1012,14 +1698,20 @@ window.__ModuleLoader__.load({
       const confirmApply = useCallback(() => {
         const current = modal
         if (!current || current.type !== 'apply') return
+        setReport(null)
         run('apply', async () => {
           const result = await api(bridge, `/api/snapshots/${encodeURIComponent(current.snapshot.id)}/apply`, {
             method: 'POST',
             body: { saveScene: current.saveScene !== false },
             timeout: 120000,
           })
+          const applied = { ...(result.report || {}), snapshot: current.snapshot, saved: current.saveScene !== false }
+          setLastApply(previous => ({
+            ...previous,
+            [current.snapshot.id]: { at: Date.now(), report: applied },
+          }))
           setModal(null)
-          setReport({ ...result.report, snapshot: current.snapshot, saved: current.saveScene !== false })
+          setReport(applied)
           await refresh(false)
         })
       }, [bridge, modal, refresh, run])
@@ -1031,6 +1723,7 @@ window.__ModuleLoader__.load({
       const confirmUpdate = useCallback(() => {
         const current = modal
         if (!current || current.type !== 'update') return
+        setReport(null)
         run('update', async () => {
           await api(bridge, `/api/snapshots/${encodeURIComponent(current.snapshot.id)}/update`, {
             method: 'POST',
@@ -1038,10 +1731,11 @@ window.__ModuleLoader__.load({
             timeout: 60000,
           })
           setModal(null)
+          forgetApply(current.snapshot.id)
           setToast({ kind: 'ok', text: t('toastUpdated') })
           await refresh(false)
         })
-      }, [bridge, modal, refresh, run, t])
+      }, [bridge, forgetApply, modal, refresh, run, t])
 
       const openDelete = useCallback((snapshot) => {
         setModal({ type: 'delete', snapshot, error: '' })
@@ -1050,27 +1744,45 @@ window.__ModuleLoader__.load({
       const confirmDelete = useCallback(() => {
         const current = modal
         if (!current || current.type !== 'delete') return
+        setReport(null)
         run('delete', async () => {
           await api(bridge, `/api/snapshots/${encodeURIComponent(current.snapshot.id)}`, { method: 'DELETE' })
           setModal(null)
+          forgetApply(current.snapshot.id)
           setToast({ kind: 'ok', text: t('toastDeleted') })
           await refresh(false)
         })
-      }, [bridge, modal, refresh, run, t])
+      }, [bridge, forgetApply, modal, refresh, run, t])
+
+      const closeDetail = useCallback(() => {
+        detailRequestRef.current += 1
+        setDetailLoading(false)
+        setModal(null)
+      }, [])
 
       const openDetail = useCallback((snapshot) => {
+        const requestId = detailRequestRef.current + 1
+        detailRequestRef.current = requestId
         setModal({ type: 'detail', snapshot })
         setDetail(null)
         setDetailError(null)
         setDetailQuery('')
+        setDetailTab('overview')
         setDetailLoading(true)
         api(bridge, `/api/snapshots/${encodeURIComponent(snapshot.id)}`, { timeout: 30000 })
-          .then(result => setDetail(result.snapshot))
+          .then(result => {
+            if (detailRequestRef.current !== requestId) return
+            setDetail(result.snapshot)
+          })
           .catch(error => {
+            if (detailRequestRef.current !== requestId) return
             setDetailError(messageOf(error))
             setToast({ kind: 'error', text: messageOf(error) })
           })
-          .finally(() => setDetailLoading(false))
+          .finally(() => {
+            if (detailRequestRef.current !== requestId) return
+            setDetailLoading(false)
+          })
       }, [bridge])
 
       const exportSnapshot = useCallback((snapshot) => {
@@ -1132,6 +1844,16 @@ window.__ModuleLoader__.load({
         }
       }, [status, t])
 
+      const copyBridgePath = useCallback(async () => {
+        const path = 'unity/Packages/com.dsh.unity-snapshot'
+        try {
+          await navigator.clipboard.writeText(path)
+          setToast({ kind: 'ok', text: t('bridgePathCopied') })
+        } catch {
+          setToast({ kind: 'error', text: path })
+        }
+      }, [t])
+
       const pageOrigin = (() => {
         try { return window.location.origin || 'null' } catch { return '—' }
       })()
@@ -1161,6 +1883,26 @@ window.__ModuleLoader__.load({
         })
       }, [query, snapshots])
 
+      const timelineGroups = useMemo(() => {
+        const pinSet = new Set(pins)
+        const sorted = [...list].sort((left, right) => {
+          const leftPinned = pinSet.has(left.id) ? 1 : 0
+          const rightPinned = pinSet.has(right.id) ? 1 : 0
+          if (leftPinned !== rightPinned) return rightPinned - leftPinned
+          return new Date(right.updatedAt || right.createdAt).getTime() - new Date(left.updatedAt || left.createdAt).getTime()
+        })
+        const pinnedItems = sorted.filter(snapshot => pinSet.has(snapshot.id))
+        const rest = sorted.filter(snapshot => !pinSet.has(snapshot.id))
+        const buckets = { today: [], yesterday: [], earlier: [] }
+        for (const snapshot of rest) buckets[dayBucket(snapshot.updatedAt || snapshot.createdAt)].push(snapshot)
+        return [
+          pinnedItems.length > 0 ? { key: 'pinned', label: t('pinned'), items: pinnedItems } : null,
+          { key: 'today', label: t('today'), items: buckets.today },
+          { key: 'yesterday', label: t('yesterday'), items: buckets.yesterday },
+          { key: 'earlier', label: t('earlier'), items: buckets.earlier },
+        ].filter(group => group && group.items.length > 0)
+      }, [list, pins, t])
+
       const detailObjects = useMemo(() => {
         if (!detail) return []
         const needle = detailQuery.trim().toLowerCase()
@@ -1189,104 +1931,86 @@ window.__ModuleLoader__.load({
           h(IconButton, { icon: 'refresh', label: t('refresh'), onClick: () => refresh(true), disabled: checking }),
           h(IconButton, { icon: 'settings', label: t('settings'), onClick: () => { setSettingsUrl(bridge); setModal({ type: 'settings' }) } })))
 
-      const renderFlow = () => {
-        const activeIndex = online ? 1 : 0
-        return h('div', { className: 'dsh-us-flow-strip' },
-          [t('flow1'), t('flow2'), t('flow3')].flatMap((label, index) => {
-            const nodes = [h('div', {
-              className: `dsh-us-flow-step${index === activeIndex ? ' is-active' : ''}`,
-              key: `step-${index}`,
-            },
-            h('span', { className: 'dsh-us-flow-num' }, String(index + 1)),
-            h('span', { className: 'dsh-us-flow-label' }, label))]
-            if (index < 2) {
-              nodes.push(h('span', { className: 'dsh-us-flow-sep', key: `sep-${index}` }, h(Icon, { name: 'chevron', size: 11 })))
-            }
-            return nodes
-          }))
-      }
-
       const renderOffline = () => {
         const row = (label, value, mono) => h('div', { className: 'dsh-us-diag-row', key: label },
           h('span', null, label),
           h('b', { className: mono ? 'is-mono' : '' }, value))
         return h('section', { className: 'dsh-us-offline' },
           h('div', { className: 'dsh-us-offline-head' },
-            h('div', { className: 'dsh-us-offline-icon' }, h(Icon, { name: 'link', size: 22 })),
+            h('div', { className: 'dsh-us-offline-icon' }, h(Icon, { name: 'link', size: 21 })),
             h('div', null,
               h('h2', null, t('offlineTitle')),
               h('p', null, t('offlineBody')))),
-          h('div', { className: 'dsh-us-offline-grid' },
-            h('div', { className: 'dsh-us-steps' },
-              h('div', { className: 'dsh-us-step' }, h('span', { className: 'dsh-us-step-num' }, '1'), h('p', null, t('step1'))),
-              h('div', { className: 'dsh-us-step' }, h('span', { className: 'dsh-us-step-num' }, '2'), h('p', null, t('step2'))),
-              h('div', { className: 'dsh-us-step' }, h('span', { className: 'dsh-us-step-num' }, '3'), h('p', null, t('step3')))),
-            h('aside', { className: 'dsh-us-diag' },
-              h('div', { className: 'dsh-us-diag-title' }, h(Icon, { name: 'link', size: 13 }), t('diagnostics')),
-              row(t('transport'), bridgeLabel(bridge)),
-              row(t('pageOrigin'), pageOrigin, true),
-              row(t('unity'), DIRECT_BRIDGE, true),
-              h('div', { style: { marginTop: '10px' } },
-                h(Button, { size: 'small', icon: 'copy', onClick: copyDiagnostics }, t('copyDiagnostics'))))),
+          h('div', { className: 'dsh-us-offline-steps' },
+            h('div', { className: 'dsh-us-offline-step' }, h('span', { className: 'dsh-us-step-num' }, '1'), h('p', null, t('step1'))),
+            h('div', { className: 'dsh-us-offline-step' }, h('span', { className: 'dsh-us-step-num' }, '2'), h('p', null, t('step2'))),
+            h('div', { className: 'dsh-us-offline-step' }, h('span', { className: 'dsh-us-step-num' }, '3'), h('p', null, t('step3')))),
           h('div', { className: 'dsh-us-offline-foot' },
             h(Button, { variant: 'primary', icon: 'refresh', onClick: () => refresh(true), loading: checking }, t('retry')),
+            h(Button, { icon: 'copy', onClick: copyBridgePath }, t('copyBridgePath')),
             h(Button, { icon: 'settings', onClick: () => { setSettingsUrl(bridge); setModal({ type: 'settings' }) } }, t('settings'))),
-          status?.error ? h('div', { className: 'dsh-us-offline-error' }, status.error) : null)
+          h('details', { className: 'dsh-us-diag-details' },
+            h('summary', null, t('diagnostics')),
+            h('div', { className: 'dsh-us-diag-row' }, h('span', null, t('transport')), h('b', null, bridgeLabel(bridge))),
+            h('div', { className: 'dsh-us-diag-row' }, h('span', null, t('pageOrigin')), h('b', { className: 'is-mono' }, pageOrigin)),
+            h('div', { className: 'dsh-us-diag-row' }, h('span', null, t('unity')), h('b', { className: 'is-mono' }, DIRECT_BRIDGE)),
+            status?.error ? h('div', { className: 'dsh-us-diag-error' }, status.error) : null,
+            h('div', { style: { marginTop: '10px' } },
+              h(Button, { size: 'small', icon: 'copy', onClick: copyDiagnostics }, t('copyDiagnostics')))))
       }
 
-      const renderHero = () => h('section', { className: 'dsh-us-hero' },
-        h('div', { className: 'dsh-us-hero-main' },
-          h('div', { className: 'dsh-us-hero-kicker' }, h(Icon, { name: 'folder', size: 13 }), h('span', null, t('onlineTitle'))),
-          h('h2', null, status?.projectName || t('unknown')),
-          h('div', { className: 'dsh-us-path', title: status?.projectPath || '' }, status?.projectPath || '—'),
-          h('div', { className: 'dsh-us-scene' },
-            h('span', { className: 'dsh-us-chip is-brand' }, h(Icon, { name: 'cube', size: 12 }), status?.scene?.name || t('unknown')),
-            status?.scene?.isDirty ? h('span', { className: 'dsh-us-chip is-warn' }, t('dirty')) : null,
-            status?.scene?.isPrefabStage ? h('span', { className: 'dsh-us-chip' }, t('prefabStage')) : null,
-            h('span', { className: 'dsh-us-chip' }, /^https?:/i.test(bridge) ? t('modeDirect') : t('modeProxy')),
-            h('span', { className: 'dsh-us-chip' }, `Unity ${status?.unityVersion || t('unknown')}`),
-            h('button', { type: 'button', className: 'dsh-us-icon-btn', title: t('copyPath'), 'aria-label': t('copyPath'), onClick: copyPath }, h(Icon, { name: 'copy', size: 13 }))),
-          h('div', { className: 'dsh-us-hero-stats' },
-            h(Stat, { value: status?.snapshotCount ?? snapshots.length, label: t('snapshots') }),
-            h(Stat, { value: current?.objectCount ?? 0, label: t('objects') }),
-            h(Stat, { value: current?.referenceCount ?? 0, label: t('references') }),
-            h(Stat, { value: current?.scriptCount ?? 0, label: t('scripts') }))),
-        h('div', { className: 'dsh-us-hero-actions' },
-          h(Button, { variant: 'primary', icon: 'save', onClick: saveCurrent, loading: busy === 'save', disabled: !online || Boolean(busy) }, t('saveCurrent')),
-          h(Button, { icon: 'archive', onClick: openArchive, disabled: !online || Boolean(busy) }, t('archiveCurrent'))))
+      const renderSafety = () => {
+        const currentSnapshot = status?.current || null
+        const dirty = status?.scene?.isDirty === true
+        const tone = !currentSnapshot ? 'is-warn' : dirty ? 'is-warn' : 'is-good'
+        const stateTone = !currentSnapshot ? 'is-warn' : dirty ? 'is-warn' : 'is-good'
+        const stateText = !currentSnapshot
+          ? t('notSavedState')
+          : `${t('savedState')}${dirty ? ` · ${t('sceneModified')}` : ''}`
+        const last = currentSnapshot ? lastApply[currentSnapshot.id] : null
+        return h('section', { className: `dsh-us-safety ${tone}` },
+          h('div', { className: 'dsh-us-safety-main' },
+            h('div', { className: 'dsh-us-safety-top' },
+              h('span', { className: 'dsh-us-safety-connection' }, h('span', { className: 'dsh-us-dot' }), t('connected')),
+              h('span', null, '·'),
+              h('span', null, status?.projectName || t('unknown')),
+              h('span', null, '·'),
+              h('span', null, status?.scene?.name || t('unknown')),
+              h('span', null, '·'),
+              h('span', null, `Unity ${status?.unityVersion || t('unknown')}`),
+              h('span', { className: 'dsh-us-chip' }, /^https?:/i.test(bridge) ? t('modeDirect') : t('modeProxy'))),
+            h('div', { className: 'dsh-us-safety-state' },
+              h('span', { className: stateTone }, stateText),
+              currentSnapshot
+                ? h('span', { className: 'dsh-us-hint', style: { marginTop: 0 } }, relativeTime(currentSnapshot.updatedAt || currentSnapshot.createdAt, t))
+                : null,
+              last ? h(Tag, { tone: 'brand' }, t('sessionApplied')) : null),
+            h('div', { className: 'dsh-us-safety-sub' },
+              !currentSnapshot
+                ? t('currentEmptyBody')
+                : dirty ? t('sceneModified') : t('sceneClean')),
+            h('div', { className: 'dsh-us-safety-path', title: status?.projectPath || '' }, status?.projectPath || '—'),
+            h('div', { className: 'dsh-us-safety-stats' },
+              h('span', null, h('b', null, status?.snapshotCount ?? snapshots.length), t('snapshots')),
+              h('span', null, h('b', null, currentSnapshot?.objectCount ?? 0), t('objects')),
+              h('span', null, h('b', null, currentSnapshot?.referenceCount ?? 0), t('references')),
+              h('span', null, h('b', null, currentSnapshot?.scriptCount ?? 0), t('scripts'))),
+            h('div', { className: 'dsh-us-safety-links' },
+              h('button', { type: 'button', className: 'dsh-us-icon-btn', title: t('copyPath'), 'aria-label': t('copyPath'), onClick: copyPath }, h(Icon, { name: 'copy', size: 13 })),
+              currentSnapshot
+                ? h(Button, { variant: 'quiet', size: 'small', icon: 'eye', onClick: () => openDetail(currentSnapshot), disabled: Boolean(busy) }, t('viewDetails'))
+                : null,
+              currentSnapshot
+                ? h(Button, { variant: 'quiet', size: 'small', icon: 'play', onClick: () => openApply(currentSnapshot), disabled: Boolean(busy) }, t('restoreCurrent'))
+                : null)),
+          h('div', { className: 'dsh-us-safety-actions' },
+            h(Button, { variant: 'primary', icon: 'save', onClick: saveCurrent, loading: busy === 'save', disabled: !online || Boolean(busy) }, t('saveCurrent')),
+            h(Button, { icon: 'archive', onClick: openArchive, disabled: !online || Boolean(busy) }, t('archiveCurrent'))))
+      }
 
-      const renderCurrent = () => h('section', { className: 'dsh-us-section' },
+      const renderTimeline = () => h('section', { className: 'dsh-us-section' },
         h('div', { className: 'dsh-us-section-head' },
-          h('h2', { className: 'dsh-us-section-title' }, h(Icon, { name: 'save', size: 16 }), t('currentTitle')),
-          current ? h('span', { className: 'dsh-us-hint' }, t('savedAt'), ' ', formatDate(current.updatedAt || current.createdAt)) : null),
-        current
-          ? h('div', { className: 'dsh-us-card dsh-us-current' },
-            h('div', { className: 'dsh-us-current-top' },
-              h('div', null,
-                h('div', { className: 'dsh-us-current-name' },
-                  h('span', null, current.name || t('currentBadge')),
-                  h(Tag, { tone: 'brand' }, t('currentBadge')),
-                  current.selectionOnly ? h(Tag, null, t('selectionOnly')) : null),
-                h('div', { className: 'dsh-us-current-meta' }, `${t('scene')}: ${current.sceneName || current.scenePath || t('unknown')} · ${formatDate(current.updatedAt || current.createdAt)}`),
-                h('div', { className: 'dsh-us-snap-stats' },
-                  h('span', null, h('b', null, current.objectCount ?? 0), ' ', t('objects')),
-                  h('span', null, h('b', null, current.componentCount ?? 0), ' ', t('components')),
-                  h('span', null, h('b', null, current.referenceCount ?? 0), ' ', t('references')),
-                  h('span', null, h('b', null, current.scriptCount ?? 0), ' ', t('scripts')))),
-              h('div', { className: 'dsh-us-current-actions' },
-                h(Button, { variant: 'primary', icon: 'play', onClick: () => openApply(current), disabled: Boolean(busy) }, t('apply')),
-                h(Button, { icon: 'eye', onClick: () => openDetail(current), disabled: Boolean(busy) }, t('inspect')),
-                h(Button, { icon: 'archive', onClick: openArchive, disabled: Boolean(busy) }, t('archiveCurrent')))))
-          : h(EmptyState, {
-            icon: 'save',
-            title: t('currentEmpty'),
-            body: t('currentEmptyBody'),
-            action: h(Button, { variant: 'primary', icon: 'save', onClick: saveCurrent, disabled: !online || Boolean(busy), loading: busy === 'save' }, t('saveCurrent')),
-          }))
-
-      const renderArchives = () => h('section', { className: 'dsh-us-section' },
-        h('div', { className: 'dsh-us-section-head' },
-          h('h2', { className: 'dsh-us-section-title' }, h(Icon, { name: 'archive', size: 16 }), t('archives'), h('span', { className: 'dsh-us-count' }, snapshots.length)),
+          h('h2', { className: 'dsh-us-section-title' }, h(Icon, { name: 'archive', size: 16 }), t('timeline'), h('span', { className: 'dsh-us-count' }, snapshots.length)),
           h('div', { className: 'dsh-us-toolbar' },
             h('div', { className: 'dsh-us-search' },
               h(Icon, { name: 'search', size: 14 }),
@@ -1296,24 +2020,30 @@ window.__ModuleLoader__.load({
                 placeholder: t('searchArchives'),
                 'aria-label': t('searchArchives'),
               })))),
-        list.length === 0
+        timelineGroups.length === 0
           ? h(EmptyState, {
             icon: 'archive',
             title: snapshots.length === 0 ? t('archiveEmpty') : t('noMatches'),
             body: snapshots.length === 0 ? t('archiveEmptyBody') : t('searchHint'),
             action: snapshots.length === 0 ? h(Button, { variant: 'primary', icon: 'archive', onClick: openArchive, disabled: !online || Boolean(busy) }, t('archiveCurrent')) : null,
           })
-          : h('div', { className: 'dsh-us-list' }, list.map(snapshot => h(SnapshotRow, {
-            key: snapshot.id,
-            snapshot,
-            t,
-            busy: Boolean(busy),
-            onApply: openApply,
-            onInspect: openDetail,
-            onUpdate: openUpdate,
-            onExport: exportSnapshot,
-            onDelete: openDelete,
-          }))))
+          : h('div', { className: 'dsh-us-timeline' },
+            timelineGroups.map(group => h('div', { className: 'dsh-us-timeline-group', key: group.key },
+              h('div', { className: 'dsh-us-timeline-head' }, group.label),
+              h('div', { className: 'dsh-us-list' }, group.items.map(snapshot => h(SnapshotRow, {
+                key: snapshot.id,
+                snapshot,
+                t,
+                busy: Boolean(busy),
+                pinned: pins.includes(snapshot.id),
+                applyInfo: lastApply[snapshot.id],
+                onApply: openApply,
+                onInspect: openDetail,
+                onUpdate: openUpdate,
+                onExport: exportSnapshot,
+                onDelete: openDelete,
+                onTogglePin: togglePin,
+              })))))))
 
       const renderDetail = () => {
         const snapshot = detail || modal?.snapshot
@@ -1366,19 +2096,71 @@ window.__ModuleLoader__.load({
               ? h('div', { className: 'dsh-us-truncated' }, t('objectCountLimited'))
               : null)
 
+        const referenceRows = []
+        for (const object of detail?.objects || []) {
+          for (const component of object.components || []) {
+            for (const prop of component.properties || []) {
+              if (prop.type !== 'ObjectReference' && !prop.refGlobalId && !prop.refAssetPath && !prop.refObjectPath) continue
+              referenceRows.push({ object, component, prop })
+            }
+          }
+        }
+        const referenceNeedle = detailQuery.trim().toLowerCase()
+        const referencesNode = referenceRows.length === 0
+          ? h(EmptyState, { icon: 'link', title: t('noReferences'), body: t('referenceHint') })
+          : h('div', null,
+            h('div', { className: 'dsh-us-hint', style: { marginBottom: '10px' } }, t('referenceHint')),
+            referenceRows
+              .filter((row) => {
+                if (!referenceNeedle) return true
+                const text = `${row.object.path || ''} ${row.component.type || ''} ${row.prop.name || ''} ${row.prop.displayValue || ''}`.toLowerCase()
+                return text.includes(referenceNeedle)
+              })
+              .slice(0, 200)
+              .map(({ object, component, prop }, index) => {
+                const target = prop.refAssetPath || prop.refObjectPath || prop.refGlobalId || ''
+                return h('div', { className: 'dsh-us-ref-row', key: `${object.globalId || object.path}-${component.type}-${prop.path}-${index}` },
+                  h('div', { className: 'dsh-us-ref-head' },
+                    h(Tag, null, component.type || t('unknown')),
+                    h('span', null, prop.name || prop.path)),
+                  h('div', { className: `dsh-us-ref-target${target ? '' : ' is-missing'}` },
+                    target || t('referenceMissingTarget')),
+                  h('div', { className: 'dsh-us-ref-object' }, object.path || object.name || t('unknown')))
+              }))
+
         const scriptsNode = detail && Array.isArray(detail.scripts) && detail.scripts.length > 0
-          ? h('details', { className: 'dsh-us-scripts' },
-            h('summary', null, `${t('scriptsTitle')} (${detail.scripts.length})`),
-            detail.scripts.slice(0, 60).map(script => h('div', { className: 'dsh-us-script-row', key: script.guid },
-              h('span', null, script.className || script.path || script.guid),
-              h('code', null, script.guid || ''))))
+          ? h('div', { className: 'dsh-us-script-table' },
+            detail.scripts.slice(0, 200).map(script => h('div', { className: 'dsh-us-script-card', key: script.guid || script.path },
+              h('b', null, script.className || script.path || script.guid),
+              h('code', null, script.guid || ''),
+              h('span', null, [script.path, script.assembly].filter(Boolean).join(' · ')))))
+          : h(EmptyState, { icon: 'cube', title: t('scriptsTitle'), body: t('noScripts') })
+
+        const overviewNode = detail
+          ? h('div', null,
+            h('div', { className: 'dsh-us-detail-stats' },
+              h('div', { className: 'dsh-us-detail-stat' }, h('b', null, detail.objectCount ?? 0), h('span', null, t('objects'))),
+              h('div', { className: 'dsh-us-detail-stat' }, h('b', null, detail.componentCount ?? 0), h('span', null, t('components'))),
+              h('div', { className: 'dsh-us-detail-stat' }, h('b', null, detail.referenceCount ?? 0), h('span', null, t('references'))),
+              h('div', { className: 'dsh-us-detail-stat' }, h('b', null, detail.scriptCount ?? 0), h('span', null, t('scripts')))),
+            h('div', { className: 'dsh-us-safety-path' }, `${t('scene')}: ${detail.sceneName || detail.scenePath || t('unknown')}`),
+            h('div', { className: 'dsh-us-snap-stats', style: { marginTop: '12px' } },
+              h('span', null, t('created'), ' ', formatFullDate(detail.createdAt)),
+              h('span', null, t('updated'), ' ', formatFullDate(detail.updatedAt || detail.createdAt))),
+            detail.note ? h('div', { className: 'dsh-us-snap-note' }, detail.note) : null,
+            detail.warnings?.length
+              ? h('details', { className: 'dsh-us-scripts', style: { marginTop: '12px' } },
+                h('summary', null, `${t('warningsTitle')} (${detail.warnings.length})`),
+                detail.warnings.slice(0, 40).map((warning, index) => h('div', { className: 'dsh-us-script-row', key: index }, h('span', null, warning))))
+              : null)
           : null
 
-        const warningsNode = detail && Array.isArray(detail.warnings) && detail.warnings.length > 0
-          ? h('details', { className: 'dsh-us-scripts' },
-            h('summary', null, `${t('warningsTitle')} (${detail.warnings.length})`),
-            detail.warnings.slice(0, 40).map((warning, index) => h('div', { className: 'dsh-us-script-row', key: index }, h('span', null, warning))))
-          : null
+        const tabs = [
+          ['overview', t('overviewTab')],
+          ['objects', t('objectsTab')],
+          ['references', t('referencesTab')],
+          ['scripts', t('scriptsTab')],
+        ]
 
         const content = detailLoading
           ? h('div', { className: 'dsh-us-loading' }, h('span', { className: 'dsh-us-spin' }, h(Icon, { name: 'refresh', size: 15 })), t('loading'))
@@ -1391,30 +2173,44 @@ window.__ModuleLoader__.load({
             })
           : detail
             ? h('div', null,
-              h('div', { className: 'dsh-us-detail-stats' },
-                h('div', { className: 'dsh-us-detail-stat' }, h('b', null, detail.objectCount ?? 0), h('span', null, t('objects'))),
-                h('div', { className: 'dsh-us-detail-stat' }, h('b', null, detail.componentCount ?? 0), h('span', null, t('components'))),
-                h('div', { className: 'dsh-us-detail-stat' }, h('b', null, detail.referenceCount ?? 0), h('span', null, t('references'))),
-                h('div', { className: 'dsh-us-detail-stat' }, h('b', null, detail.scriptCount ?? 0), h('span', null, t('scripts')))),
-              scriptsNode,
-              warningsNode,
-              h('div', { className: 'dsh-us-search', style: { marginBottom: '12px', maxWidth: '360px' } },
-                h(Icon, { name: 'search', size: 14 }),
-                h('input', {
-                  value: detailQuery,
-                  onChange: event => setDetailQuery(event.target.value),
-                  placeholder: t('searchObjects'),
-                  'aria-label': t('searchObjects'),
-                })),
-              objectsNode)
+              h('div', { className: 'dsh-us-tabs' }, tabs.map(([key, label]) => h('button', {
+                key,
+                type: 'button',
+                className: `dsh-us-tab${detailTab === key ? ' is-active' : ''}`,
+                onClick: () => { setDetailTab(key); setDetailQuery('') },
+              }, label))),
+              detailTab === 'overview'
+                ? overviewNode
+                : detailTab === 'objects'
+                  ? h('div', null,
+                    h('div', { className: 'dsh-us-search', style: { marginBottom: '12px', maxWidth: '360px' } },
+                      h(Icon, { name: 'search', size: 14 }),
+                      h('input', {
+                        value: detailQuery,
+                        onChange: event => setDetailQuery(event.target.value),
+                        placeholder: t('searchObjects'),
+                        'aria-label': t('searchObjects'),
+                      })),
+                    objectsNode)
+                  : detailTab === 'references'
+                    ? h('div', null,
+                      h('div', { className: 'dsh-us-search', style: { marginBottom: '12px', maxWidth: '360px' } },
+                        h(Icon, { name: 'search', size: 14 }),
+                        h('input', {
+                          value: detailQuery,
+                          onChange: event => setDetailQuery(event.target.value),
+                          placeholder: t('searchObjects'),
+                          'aria-label': t('searchObjects'),
+                        })),
+                      referencesNode)
+                    : scriptsNode)
             : h(EmptyState, { icon: 'warning', title: t('errorTitle'), body: t('offlineHint') })
 
-        return h(Modal, {
+        return h(Drawer, {
           title: t('detailTitle'),
-          subtitle: snapshot ? `${snapshot.name || snapshot.id} · ${formatDate(snapshot.updatedAt || snapshot.createdAt)}` : undefined,
-          onClose: () => setModal(null),
+          subtitle: snapshot ? `${snapshot.name || snapshot.id} · ${formatFullDate(snapshot.updatedAt || snapshot.createdAt)}` : undefined,
+          onClose: closeDetail,
           closeLabel: t('close'),
-          wide: true,
           footer: h(Button, { onClick: () => setModal(null) }, t('close')),
         }, content)
       }
@@ -1427,30 +2223,26 @@ window.__ModuleLoader__.load({
         const missingProperties = report.missingProperties ?? 0
         const unresolvedReferences = report.unresolvedReferences ?? 0
         const hasProblems = missingObjects + missingComponents + missingProperties + unresolvedReferences > 0 || warnings.length > 0
-        return h(Modal, {
-          title: hasProblems ? t('applyDonePartial') : t('toastApplied'),
-          subtitle: `${report.snapshot?.name || ''}${warnings.length > 0 ? ` · ${fmt(t('applyWarnings'), { count: warnings.length })}` : ''}`,
-          onClose: () => setReport(null),
-          closeLabel: t('close'),
-          footer: h(Button, { variant: 'primary', onClick: () => setReport(null) }, t('close')),
-        },
-        h('div', { className: 'dsh-us-detail-stats' },
-          h('div', { className: 'dsh-us-detail-stat' }, h('b', null, report.appliedObjects ?? 0), h('span', null, t('objects'))),
-          h('div', { className: 'dsh-us-detail-stat' }, h('b', null, report.appliedComponents ?? 0), h('span', null, t('components'))),
-          h('div', { className: 'dsh-us-detail-stat' }, h('b', null, report.appliedProperties ?? 0), h('span', null, t('property'))),
-          h('div', { className: 'dsh-us-detail-stat' }, h('b', null, unresolvedReferences), h('span', null, t('unresolved')))),
-        h('div', { className: 'dsh-us-warnbox' },
-          h(Icon, { name: 'shield', size: 16 }),
-          h('span', null, report.saved ? t('applySaved') : t('applyBackup'))),
-        (missingObjects + missingComponents + missingProperties) > 0
-          ? h('div', { className: 'dsh-us-hint', style: { marginBottom: '12px' } },
-            fmt(t('missingSummary'), { objects: missingObjects, components: missingComponents, properties: missingProperties }))
-          : null,
-        warnings.length > 0
-          ? h('details', { className: 'dsh-us-scripts' },
-            h('summary', null, `${t('warningsTitle')} (${warnings.length})`),
-            warnings.slice(0, 30).map((warning, index) => h('div', { className: 'dsh-us-script-row', key: index }, h('span', null, warning))))
-          : null)
+        return h('section', { className: `dsh-us-result${hasProblems ? ' is-warn' : ''}`, role: 'status' },
+          h(Icon, { name: hasProblems ? 'warning' : 'shield', size: 17 }),
+          h('div', { className: 'dsh-us-result-main' },
+            h('div', { className: 'dsh-us-result-title' },
+              hasProblems ? t('applyDonePartial') : t('toastApplied'),
+              report.snapshot?.name ? ` · ${report.snapshot.name}` : ''),
+            h('div', { className: 'dsh-us-result-stats' },
+              h('span', null, h('b', null, report.appliedObjects ?? 0), ' ', t('objects')),
+              h('span', null, h('b', null, report.appliedComponents ?? 0), ' ', t('components')),
+              h('span', null, h('b', null, report.appliedProperties ?? 0), ' ', t('property')),
+              h('span', null, h('b', null, unresolvedReferences), ' ', t('unresolved'))),
+            (missingObjects + missingComponents + missingProperties) > 0
+              ? h('div', { className: 'dsh-us-hint' }, fmt(t('missingSummary'), { objects: missingObjects, components: missingComponents, properties: missingProperties }))
+              : h('div', { className: 'dsh-us-hint' }, report.saved ? t('applySaved') : t('applyBackup')),
+            warnings.length > 0
+              ? h('details', null,
+                h('summary', null, `${t('warningsTitle')} (${warnings.length})`),
+                warnings.slice(0, 30).map((warning, index) => h('div', { className: 'dsh-us-script-row', key: index }, h('span', null, warning))))
+              : null),
+          h(IconButton, { icon: 'close', label: t('close'), onClick: () => setReport(null) }))
       }
 
       const renderModal = () => {
@@ -1573,12 +2365,10 @@ window.__ModuleLoader__.load({
         h('style', null, STYLE),
         h('div', { className: 'dsh-us-shell' },
           renderHeader(),
-          renderFlow(),
-          online ? renderHero() : renderOffline(),
-          online ? renderCurrent() : null,
-          online ? renderArchives() : null),
+          online ? renderSafety() : renderOffline(),
+          online ? renderReport() : null,
+          online ? renderTimeline() : null),
         renderModal(),
-        renderReport(),
         toast ? h('div', { className: `dsh-us-toast${toast.kind === 'error' ? ' is-error' : ''}`, role: 'status' },
           h(Icon, { name: toast.kind === 'error' ? 'warning' : 'check', size: 15 }),
           h('span', null, toast.text)) : null)
@@ -1589,6 +2379,984 @@ window.__ModuleLoader__.load({
      * @param {{size?: number}} props - requested icon edge.
      * @returns {any} icon element.
      */
+    const CONTAINER_COLORS = [
+      'var(--dsw-alias-brand-primary)',
+      'var(--dsw-alias-state-success-primary)',
+      'var(--dsw-alias-state-warn-primary)',
+      'var(--dsw-alias-state-business-primary)',
+      'var(--dsw-alias-state-error-primary)',
+      'var(--dsw-alias-label-secondary)',
+    ]
+    const CONTAINER_OTHER = 'var(--dsw-alias-label-tertiary)'
+
+    /**
+     * Return the first path segment used as the container group.
+     * @param {string} path - hierarchy path.
+     * @returns {string} group name.
+     */
+    function topGroupOf(path) {
+      const text = String(path || '').replace(/^\/+/, '')
+      return text.split('/')[0] || 'Root'
+    }
+
+    /**
+     * Normalize a hierarchy path for reference lookup.
+     * @param {string} path - hierarchy path.
+     * @returns {string} normalized path.
+     */
+    function normalizedPath(path) {
+      return String(path || '').replace(/^\/+/, '')
+    }
+
+    /**
+     * Build the current snapshot graph model from one detail payload.
+     * @param {any} detail - snapshot detail.
+     * @returns {any} nodes, edges, groups, scripts, and stats.
+     */
+    function buildContainerModel(detail) {
+      const objects = Array.isArray(detail?.objects) ? detail.objects : []
+      const scriptList = Array.isArray(detail?.scripts) ? detail.scripts : []
+      const scriptByGuid = new Map(scriptList.map(script => [script.guid, script]))
+      const usedIds = new Set()
+      const byGlobalId = new Map()
+      const byPath = new Map()
+
+      const nodes = objects.map((object, index) => {
+        let id = object.globalId || object.path || `object-${index + 1}`
+        if (usedIds.has(id)) id = `${id}#${index + 1}`
+        usedIds.add(id)
+        const path = object.path || object.name || id
+        const components = Array.isArray(object.components) ? object.components : []
+        const scriptCounts = new Map()
+        for (const component of components) {
+          if (!component.scriptGuid) continue
+          scriptCounts.set(component.scriptGuid, (scriptCounts.get(component.scriptGuid) || 0) + 1)
+        }
+        let primaryScript = ''
+        let primaryCount = 0
+        for (const [guid, count] of scriptCounts) {
+          if (count > primaryCount) {
+            primaryScript = guid
+            primaryCount = count
+          }
+        }
+        const node = {
+          id,
+          object,
+          path,
+          name: object.name || path.split('/').pop() || path,
+          group: topGroupOf(path),
+          components,
+          componentCount: components.length,
+          scriptGuids: [...scriptCounts.keys()],
+          primaryScript,
+          primaryScriptLabel: '',
+          outDegree: 0,
+          inDegree: 0,
+          degree: 0,
+          color: CONTAINER_OTHER,
+        }
+        if (object.globalId) byGlobalId.set(object.globalId, node)
+        byPath.set(normalizedPath(path), node)
+        return node
+      })
+
+      const nodeById = new Map(nodes.map(node => [node.id, node]))
+      const edgeMap = new Map()
+      const assetRefs = []
+      const unresolved = []
+
+      for (const node of nodes) {
+        for (const component of node.components) {
+          const properties = Array.isArray(component.properties) ? component.properties : []
+          for (const property of properties) {
+            const isReference = property.type === 'ObjectReference'
+              || property.refGlobalId || property.refAssetPath || property.refObjectPath
+            if (!isReference) continue
+            const target = (property.refGlobalId && byGlobalId.get(property.refGlobalId))
+              || (property.refObjectPath && byPath.get(normalizedPath(property.refObjectPath)))
+              || null
+            const record = {
+              source: node.id,
+              component: component.type || 'Component',
+              scriptGuid: component.scriptGuid || '',
+              property: property.name || property.path || 'reference',
+              targetPath: property.refObjectPath || '',
+              targetAsset: property.refAssetPath || '',
+              targetGlobalId: property.refGlobalId || '',
+            }
+            if (target) {
+              const key = `${node.id}->${target.id}`
+              let edge = edgeMap.get(key)
+              if (!edge) {
+                edge = { id: key, source: node.id, target: target.id, kind: 'object', count: 0, properties: [] }
+                edgeMap.set(key, edge)
+              }
+              edge.count += 1
+              edge.properties.push(record)
+              node.outDegree += 1
+              target.inDegree += 1
+            } else if (property.refAssetPath) {
+              assetRefs.push({ ...record, target: property.refAssetPath })
+            } else {
+              unresolved.push(record)
+            }
+          }
+        }
+      }
+
+      const edges = [...edgeMap.values()]
+      for (const node of nodes) node.degree = node.outDegree + node.inDegree
+
+      const groupMap = new Map()
+      for (const node of nodes) {
+        if (!groupMap.has(node.group)) groupMap.set(node.group, [])
+        groupMap.get(node.group).push(node)
+      }
+      const groups = [...groupMap.entries()].map(([key, list]) => ({
+        key,
+        name: key,
+        objects: [...list].sort((left, right) => left.path.localeCompare(right.path)),
+        count: list.length,
+        components: list.reduce((total, node) => total + node.componentCount, 0),
+        refs: list.reduce((total, node) => total + node.outDegree, 0),
+        color: CONTAINER_COLORS[0],
+      })).sort((left, right) => right.count - left.count || left.name.localeCompare(right.name))
+
+      const groupById = new Map(groups.map(group => [group.key, group]))
+      const groupEdgeMap = new Map()
+      for (const edge of edges) {
+        const source = nodeById.get(edge.source)
+        const target = nodeById.get(edge.target)
+        if (!source || !target || source.group === target.group) continue
+        const key = `${source.group}->${target.group}`
+        let groupEdge = groupEdgeMap.get(key)
+        if (!groupEdge) {
+          groupEdge = { id: key, source: `group:${source.group}`, target: `group:${target.group}`, kind: 'group', count: 0 }
+          groupEdgeMap.set(key, groupEdge)
+        }
+        groupEdge.count += edge.count
+      }
+
+      const scriptUsageMap = new Map()
+      for (const node of nodes) {
+        for (const component of node.components) {
+          const guid = component.scriptGuid
+          if (!guid) continue
+          let usage = scriptUsageMap.get(guid)
+          if (!usage) {
+            const script = scriptByGuid.get(guid)
+            usage = {
+              guid,
+              label: script?.className || script?.path || guid.slice(0, 12),
+              path: script?.path || '',
+              count: 0,
+              objects: new Set(),
+            }
+            scriptUsageMap.set(guid, usage)
+          }
+          usage.count += 1
+          usage.objects.add(node.id)
+        }
+      }
+      const scriptUsage = [...scriptUsageMap.values()]
+        .sort((left, right) => right.count - left.count || left.label.localeCompare(right.label))
+      scriptUsage.forEach((usage, index) => {
+        usage.color = CONTAINER_COLORS[index % CONTAINER_COLORS.length]
+        usage.objectCount = usage.objects.size
+      })
+      const colorByGuid = new Map(scriptUsage.map(usage => [usage.guid, usage.color]))
+      for (const node of nodes) {
+        node.color = colorByGuid.get(node.primaryScript) || CONTAINER_OTHER
+        node.primaryScriptLabel = node.primaryScript
+          ? (scriptByGuid.get(node.primaryScript)?.className || scriptByGuid.get(node.primaryScript)?.path || node.primaryScript.slice(0, 12))
+          : ''
+      }
+      for (const group of groups) {
+        const counts = new Map()
+        for (const node of group.objects) {
+          if (!node.primaryScript) continue
+          counts.set(node.primaryScript, (counts.get(node.primaryScript) || 0) + 1)
+        }
+        let best = ''
+        let bestCount = 0
+        for (const [guid, count] of counts) {
+          if (count > bestCount) {
+            best = guid
+            bestCount = count
+          }
+        }
+        group.color = colorByGuid.get(best) || CONTAINER_COLORS[0]
+      }
+
+      const stats = {
+        objectCount: nodes.length,
+        componentCount: nodes.reduce((total, node) => total + node.componentCount, 0),
+        referenceCount: detail?.referenceCount ?? (edges.reduce((total, edge) => total + edge.count, 0) + assetRefs.length + unresolved.length),
+        objectRefCount: edges.reduce((total, edge) => total + edge.count, 0),
+        assetRefCount: assetRefs.length,
+        unresolvedCount: unresolved.length,
+        scriptCount: scriptUsage.length || detail?.scriptCount || 0,
+        groupCount: groups.length,
+      }
+
+      return {
+        detail,
+        nodes,
+        edges,
+        groups,
+        groupEdges: [...groupEdgeMap.values()],
+        scriptUsage,
+        assetRefs,
+        unresolved,
+        stats,
+      }
+    }
+
+    /**
+     * Build the nodes and edges for one graph level.
+     * @param {any} model - container model.
+     * @param {any} options - level and filters.
+     * @returns {{nodes: any[], edges: any[]}} graph view.
+     */
+    function buildGraphView(model, options) {
+      const level = options.level || 'aggregate'
+      const query = String(options.query || '').trim().toLowerCase()
+      const scriptFilter = options.scriptFilter || 'all'
+      const edgeType = options.edgeType || 'all'
+      const nodeById = new Map(model.nodes.map(node => [node.id, node]))
+      const groupById = new Map(model.groups.map(group => [group.key, group]))
+      let objectNodes = []
+      let graphNodes = []
+      let graphEdges = []
+
+      const matchesQuery = (node) => {
+        if (!query) return true
+        const componentText = node.components.map(component => component.type || '').join(' ')
+        return `${node.path} ${node.name} ${componentText}`.toLowerCase().includes(query)
+      }
+      const matchesScript = (node) => scriptFilter === 'all' || node.scriptGuids.includes(scriptFilter)
+
+      if (level === 'aggregate') {
+        const visibleGroups = model.groups.filter(group => {
+          if (scriptFilter !== 'all' && !group.objects.some(matchesScript)) return false
+          if (query && !group.name.toLowerCase().includes(query) && !group.objects.some(matchesQuery)) return false
+          return true
+        })
+        const visibleKeys = new Set(visibleGroups.map(group => group.key))
+        graphNodes = visibleGroups.map(group => ({
+          id: `group:${group.key}`,
+          groupId: group.key,
+          kind: 'group',
+          label: group.name,
+          color: group.color,
+          count: group.count,
+          components: group.components,
+          refs: group.refs,
+          degree: group.refs,
+        }))
+        if (edgeType !== 'asset') {
+          graphEdges = model.groupEdges
+            .filter(edge => visibleKeys.has(edge.source.slice(6)) && visibleKeys.has(edge.target.slice(6)))
+            .map(edge => ({ ...edge }))
+        }
+      } else {
+        let startId = options.selectedId
+        if (level === 'objects') {
+          const group = groupById.get(options.groupId)
+          objectNodes = group ? [...group.objects] : [...model.nodes]
+        } else {
+          if (!nodeById.has(startId)) {
+            startId = [...model.nodes].sort((left, right) => right.degree - left.degree)[0]?.id
+          }
+          const adjacency = new Map()
+          for (const edge of model.edges) {
+            if (!adjacency.has(edge.source)) adjacency.set(edge.source, new Set())
+            adjacency.get(edge.source).add(edge.target)
+            if (options.reverse) {
+              if (!adjacency.has(edge.target)) adjacency.set(edge.target, new Set())
+              adjacency.get(edge.target).add(edge.source)
+            }
+          }
+          const visibleIds = new Set(startId ? [startId] : [])
+          let frontier = startId ? [startId] : []
+          for (let depth = 0; depth < (options.hops === 2 ? 2 : 1); depth++) {
+            const next = []
+            for (const id of frontier) {
+              for (const neighbor of adjacency.get(id) || []) {
+                if (visibleIds.has(neighbor)) continue
+                visibleIds.add(neighbor)
+                next.push(neighbor)
+              }
+            }
+            frontier = next
+          }
+          objectNodes = [...visibleIds].map(id => nodeById.get(id)).filter(Boolean)
+        }
+
+        objectNodes = objectNodes.filter(node => matchesQuery(node) && matchesScript(node))
+        if (options.hideIsolated) {
+          const linked = new Set()
+          for (const edge of model.edges) {
+            if (objectNodes.some(node => node.id === edge.source) && objectNodes.some(node => node.id === edge.target)) {
+              linked.add(edge.source)
+              linked.add(edge.target)
+            }
+          }
+          objectNodes = objectNodes.filter(node => linked.has(node.id))
+        }
+
+        const visibleIds = new Set(objectNodes.map(node => node.id))
+        graphNodes = objectNodes.map(node => ({
+          id: node.id,
+          kind: 'object',
+          object: node,
+          label: node.name,
+          color: node.color,
+          count: node.componentCount,
+          degree: node.degree,
+          outDegree: node.outDegree,
+          inDegree: node.inDegree,
+        }))
+        if (edgeType !== 'asset') {
+          graphEdges = model.edges
+            .filter(edge => visibleIds.has(edge.source) && visibleIds.has(edge.target))
+            .map(edge => ({ ...edge }))
+        }
+
+        if (options.showScripts) {
+          const scriptIds = new Set()
+          for (const node of objectNodes) {
+            for (const guid of node.scriptGuids) {
+              const usage = model.scriptUsage.find(item => item.guid === guid)
+              const id = `script:${guid}`
+              if (!scriptIds.has(id)) {
+                scriptIds.add(id)
+                graphNodes.push({
+                  id,
+                  kind: 'script',
+                  label: usage?.label || guid.slice(0, 12),
+                  color: usage?.color || CONTAINER_OTHER,
+                  count: usage?.objectCount || 0,
+                  degree: usage?.objectCount || 0,
+                })
+              }
+              graphEdges.push({
+                id: `uses:${node.id}:${guid}`,
+                source: node.id,
+                target: id,
+                kind: 'uses',
+                count: 1,
+              })
+            }
+          }
+        }
+
+        if (options.showAssets && edgeType !== 'object') {
+          const assetIds = new Set()
+          const assetEdges = new Map()
+          for (const ref of model.assetRefs) {
+            if (!visibleIds.has(ref.source)) continue
+            const id = `asset:${ref.target}`
+            if (!assetIds.has(id)) {
+              assetIds.add(id)
+              graphNodes.push({
+                id,
+                kind: 'asset',
+                label: ref.target.split('/').pop() || ref.target,
+                color: 'var(--dsw-alias-state-business-primary)',
+                count: 1,
+                degree: 1,
+              })
+            }
+            const edgeKey = `${ref.source}->${id}`
+            const edge = assetEdges.get(edgeKey) || {
+              id: edgeKey,
+              source: ref.source,
+              target: id,
+              kind: 'asset',
+              count: 0,
+            }
+            edge.count += 1
+            assetEdges.set(edgeKey, edge)
+          }
+          graphEdges.push(...assetEdges.values())
+        }
+      }
+
+      return { nodes: graphNodes, edges: graphEdges }
+    }
+
+    /**
+     * Compute a deterministic force layout for a graph view.
+     * @param {{nodes: any[], edges: any[]}} graph - graph view.
+     * @param {string} selectedId - selected object id.
+     * @returns {Map<string, {x: number, y: number}>} positions.
+     */
+    function layoutGraph(graph, selectedId) {
+      const width = 1000
+      const height = 640
+      const nodes = graph.nodes
+      const count = nodes.length
+      if (count === 0) return new Map()
+      const positions = nodes.map((node, index) => {
+        const angle = (Math.PI * 2 * index) / count - Math.PI / 2
+        const radius = Math.min(width, height) * (count <= 18 ? 0.28 : 0.34)
+        return {
+          x: width / 2 + Math.cos(angle) * radius,
+          y: height / 2 + Math.sin(angle) * radius,
+        }
+      })
+      const indexById = new Map(nodes.map((node, index) => [node.id, index]))
+      const links = graph.edges
+        .map(edge => ({ source: indexById.get(edge.source), target: indexById.get(edge.target) }))
+        .filter(link => link.source !== undefined && link.target !== undefined)
+      const allGroups = count > 2 && nodes.every(node => node.kind === 'group')
+      if (allGroups) {
+        const columns = Math.ceil(Math.sqrt(count * 1.35))
+        const rows = Math.ceil(count / columns)
+        const gapX = 154
+        const gapY = 104
+        const startX = (width - (columns - 1) * gapX) / 2
+        const startY = (height - (rows - 1) * gapY) / 2
+        return new Map(nodes.map((node, index) => [
+          node.id,
+          {
+            x: startX + (index % columns) * gapX,
+            y: startY + Math.floor(index / columns) * gapY,
+          },
+        ]))
+      }
+      const iterations = count > 80 ? 70 : 110
+      for (let iteration = 0; iteration < iterations; iteration++) {
+        const displacement = positions.map(() => ({ x: 0, y: 0 }))
+        for (let i = 0; i < count; i++) {
+          for (let j = i + 1; j < count; j++) {
+            const dx = positions[i].x - positions[j].x
+            const dy = positions[i].y - positions[j].y
+            const distance = Math.max(12, Math.sqrt(dx * dx + dy * dy))
+            const force = (count > 80 ? 1800 : 5200) / (distance * distance)
+            const fx = (dx / distance) * force
+            const fy = (dy / distance) * force
+            displacement[i].x += fx
+            displacement[i].y += fy
+            displacement[j].x -= fx
+            displacement[j].y -= fy
+          }
+        }
+        for (const link of links) {
+          const dx = positions[link.target].x - positions[link.source].x
+          const dy = positions[link.target].y - positions[link.source].y
+          const distance = Math.max(1, Math.sqrt(dx * dx + dy * dy))
+          const force = (distance - (count > 80 ? 52 : 92)) * 0.012
+          const fx = (dx / distance) * force
+          const fy = (dy / distance) * force
+          displacement[link.source].x += fx
+          displacement[link.source].y += fy
+          displacement[link.target].x -= fx
+          displacement[link.target].y -= fy
+        }
+        for (let i = 0; i < count; i++) {
+          displacement[i].x += (width / 2 - positions[i].x) * 0.002
+          displacement[i].y += (height / 2 - positions[i].y) * 0.002
+          const limit = 12
+          const length = Math.max(1, Math.sqrt(displacement[i].x ** 2 + displacement[i].y ** 2))
+          const scale = Math.min(1, limit / length)
+          positions[i].x = Math.min(width - 42, Math.max(42, positions[i].x + displacement[i].x * scale))
+          positions[i].y = Math.min(height - 42, Math.max(42, positions[i].y + displacement[i].y * scale))
+        }
+      }
+      if (selectedId && indexById.has(selectedId)) {
+        const selected = positions[indexById.get(selectedId)]
+        const dx = width / 2 - selected.x
+        const dy = height / 2 - selected.y
+        for (const position of positions) {
+          position.x += dx * 0.82
+          position.y += dy * 0.82
+        }
+      }
+      return new Map(nodes.map((node, index) => [node.id, positions[index]]))
+    }
+
+    /**
+     * Render the current-snapshot container page.
+     * @param {any} props - slot props and translator.
+     * @returns {any} page element.
+     */
+    function SnapshotContainerPage(props) {
+      const t = props.t
+      const [bridge] = useState(() => {
+        try { return localStorage.getItem(BRIDGE_KEY) || DEFAULT_BRIDGE } catch { return DEFAULT_BRIDGE }
+      })
+      const [status, setStatus] = useState(null)
+      const [detail, setDetail] = useState(null)
+      const [checking, setChecking] = useState(true)
+      const [error, setError] = useState(null)
+      const [mode, setMode] = useState('grid')
+      const [graphLevel, setGraphLevel] = useState('aggregate')
+      const [groupId, setGroupId] = useState(null)
+      const [selectedId, setSelectedId] = useState(null)
+      const [query, setQuery] = useState('')
+      const [scriptFilter, setScriptFilter] = useState('all')
+      const [edgeType, setEdgeType] = useState('all')
+      const [showScripts, setShowScripts] = useState(false)
+      const [showAssets, setShowAssets] = useState(false)
+      const [hops, setHops] = useState(1)
+      const [reverse, setReverse] = useState(true)
+      const [hideIsolated, setHideIsolated] = useState(false)
+      const [hoverNode, setHoverNode] = useState(null)
+      const [hoverEdge, setHoverEdge] = useState(null)
+
+      const online = status?.online === true
+      const current = status?.current || null
+
+      const refresh = useCallback(async () => {
+        setChecking(true)
+        setError(null)
+        try {
+          const nextStatus = await api(bridge, '/api/status', { timeout: 5000 })
+          setStatus({ ...nextStatus, online: true })
+          if (nextStatus.current) {
+            const result = await api(bridge, '/api/snapshots/current', { timeout: 30000 })
+            setDetail(result.snapshot || result)
+          } else {
+            setDetail(null)
+          }
+        } catch (failure) {
+          setStatus({ online: false, error: messageOf(failure) })
+          setDetail(null)
+          setError(messageOf(failure))
+        } finally {
+          setChecking(false)
+        }
+      }, [bridge])
+
+      useEffect(() => { void refresh() }, [refresh])
+
+      const model = useMemo(() => buildContainerModel(detail), [detail])
+      const selectedNode = model.nodes.find(node => node.id === selectedId) || null
+      const activeGroup = model.groups.find(group => group.key === groupId) || null
+      const graph = useMemo(() => buildGraphView(model, {
+        level: graphLevel,
+        groupId,
+        selectedId,
+        query,
+        scriptFilter,
+        edgeType,
+        showScripts,
+        showAssets,
+        hops,
+        reverse,
+        hideIsolated,
+      }), [model, graphLevel, groupId, selectedId, query, scriptFilter, edgeType, showScripts, showAssets, hops, reverse, hideIsolated])
+      const positions = useMemo(() => layoutGraph(graph, selectedId), [graph, selectedId])
+
+      const filteredGroups = useMemo(() => {
+        const needle = query.trim().toLowerCase()
+        return model.groups.map(group => {
+          const objects = group.objects.filter(node => {
+            if (scriptFilter !== 'all' && !node.scriptGuids.includes(scriptFilter)) return false
+            if (!needle) return true
+            const componentText = node.components.map(component => component.type || '').join(' ')
+            return `${node.path} ${node.name} ${componentText}`.toLowerCase().includes(needle)
+          })
+          return { ...group, objects, visibleCount: objects.length }
+        }).filter(group => group.visibleCount > 0)
+      }, [model, query, scriptFilter])
+
+      const selectObject = (id) => {
+        setSelectedId(id)
+      }
+
+      const saveCurrent = useCallback(async () => {
+        setChecking(true)
+        setError(null)
+        try {
+          await api(bridge, '/api/snapshots', {
+            method: 'POST',
+            body: { archive: false },
+            timeout: 60000,
+          })
+          await refresh()
+        } catch (failure) {
+          setError(messageOf(failure))
+          setChecking(false)
+        }
+      }, [bridge, refresh])
+
+      const openFocus = (id) => {
+        setSelectedId(id)
+        setMode('graph')
+        setGraphLevel('focus')
+      }
+
+      const openGroup = (key) => {
+        setGroupId(key)
+        setGraphLevel('objects')
+        setSelectedId(null)
+      }
+
+      const graphLabel = graphLevel === 'aggregate'
+        ? t('containerAggregate')
+        : graphLevel === 'focus'
+          ? t('containerFocusLevel')
+          : (activeGroup?.name || t('containerObjectsLevel'))
+
+      const renderStats = () => h('div', { className: 'dsh-us-container-stats' },
+        [{ value: model.stats.objectCount, label: t('objects') },
+          { value: model.stats.componentCount, label: t('components') },
+          { value: model.stats.referenceCount, label: t('references') },
+          { value: model.stats.scriptCount, label: t('scripts') },
+          { value: model.stats.groupCount, label: t('containerGroups') }].map(item =>
+          h('span', { key: item.label }, h('b', null, item.value), ' ', item.label)),
+        model.stats.unresolvedCount > 0
+          ? h('span', { className: 'is-warn' }, h('b', null, model.stats.unresolvedCount), ' ', t('containerUnresolved'))
+          : null)
+
+      const renderToolbar = () => h('div', { className: 'dsh-us-container-toolbar' },
+        h('div', { className: 'dsh-us-container-modes' },
+          h('button', {
+            type: 'button',
+            className: `dsh-us-container-mode${mode === 'grid' ? ' is-active' : ''}`,
+            onClick: () => setMode('grid'),
+          }, h(Icon, { name: 'grid', size: 14 }), t('containerGrid')),
+          h('button', {
+            type: 'button',
+            className: `dsh-us-container-mode${mode === 'graph' ? ' is-active' : ''}`,
+            onClick: () => setMode('graph'),
+          }, h(Icon, { name: 'network', size: 14 }), t('containerGraph'))),
+        h('div', { className: 'dsh-us-container-filters' },
+          h('div', { className: 'dsh-us-search is-compact' },
+            h(Icon, { name: 'search', size: 13 }),
+            h('input', {
+              value: query,
+              onChange: event => setQuery(event.target.value),
+              placeholder: t('searchObjects'),
+              'aria-label': t('searchObjects'),
+            })),
+          h('select', {
+            className: 'dsh-us-container-select',
+            value: scriptFilter,
+            onChange: event => setScriptFilter(event.target.value),
+            'aria-label': t('containerScriptFilter'),
+          },
+          h('option', { value: 'all' }, t('containerScriptFilter')),
+          model.scriptUsage.map(usage => h('option', { key: usage.guid, value: usage.guid }, `${usage.label} (${usage.objectCount})`))),
+          mode === 'graph' ? h('select', {
+            className: 'dsh-us-container-select',
+            value: edgeType,
+            onChange: event => setEdgeType(event.target.value),
+            'aria-label': t('containerEdgeAll'),
+          },
+          h('option', { value: 'all' }, t('containerEdgeAll')),
+          h('option', { value: 'object' }, t('containerEdgeObject')),
+          h('option', { value: 'asset' }, t('containerEdgeAsset'))) : null))
+
+      const renderGrid = () => {
+        const groupsNode = filteredGroups.length === 0
+          ? h(EmptyState, { icon: 'search', title: t('containerNoMatches'), body: t('searchHint') })
+          : filteredGroups.map(group => {
+            const tiles = group.objects.map(node => h('button', {
+              key: node.id,
+              type: 'button',
+              className: `dsh-us-object-tile${selectedId === node.id ? ' is-selected' : ''}`,
+              style: { '--dsh-us-node-color': node.color },
+              title: `${node.path} · ${node.componentCount} ${t('components')} · ${node.outDegree} ${t('references')}${node.primaryScriptLabel ? ` · ${node.primaryScriptLabel}` : ''}`,
+              onClick: () => selectObject(node.id),
+            },
+            h('span', { className: 'dsh-us-object-tile-bars' },
+              Array.from({ length: Math.min(4, Math.max(1, node.componentCount)) }, (_, index) =>
+                h('i', { key: index, className: 'dsh-us-object-tile-bar' }))),
+            h('span', { className: 'dsh-us-object-tile-dots' },
+              Array.from({ length: Math.min(3, Math.max(0, node.outDegree)) }, (_, index) =>
+                h('i', { key: index })))))
+            return h('section', { className: 'dsh-us-container-group', key: group.key },
+              h('div', { className: 'dsh-us-container-group-head' },
+                h('span', null, group.name),
+                h('b', null, group.visibleCount),
+                h('span', { className: 'dsh-us-container-group-meta' },
+                  `${group.components} ${t('components')} · ${group.refs} ${t('references')}`)),
+              h('div', { className: 'dsh-us-object-tiles' }, tiles))
+          })
+        return h('div', { className: 'dsh-us-container-grid-layout' },
+          h('div', { className: 'dsh-us-container-groups' }, groupsNode),
+          renderInspector())
+      }
+
+      const renderGraphControls = () => h('div', { className: 'dsh-us-graph-controls' },
+        h('div', { className: 'dsh-us-graph-levels' },
+          h('button', {
+            type: 'button',
+            className: `dsh-us-graph-level${graphLevel === 'aggregate' ? ' is-active' : ''}`,
+            onClick: () => { setGraphLevel('aggregate'); setGroupId(null); setSelectedId(null) },
+          }, t('containerAggregate')),
+          h('button', {
+            type: 'button',
+            className: `dsh-us-graph-level${graphLevel === 'objects' ? ' is-active' : ''}`,
+            disabled: model.groups.length === 0,
+            onClick: () => { setGraphLevel('objects'); setGroupId(currentGroupId => currentGroupId || model.groups[0]?.key || null) },
+          }, t('containerObjectsLevel')),
+          h('button', {
+            type: 'button',
+            className: `dsh-us-graph-level${graphLevel === 'focus' ? ' is-active' : ''}`,
+            disabled: model.nodes.length === 0,
+            onClick: () => {
+              setGraphLevel('focus')
+              if (!selectedId) setSelectedId([...model.nodes].sort((left, right) => right.degree - left.degree)[0]?.id || null)
+            },
+          }, t('containerFocusLevel'))),
+        h('div', { className: 'dsh-us-graph-toggles' },
+          h('button', { type: 'button', className: `dsh-us-container-toggle${showScripts ? ' is-on' : ''}`, 'aria-pressed': showScripts, onClick: () => setShowScripts(value => !value) }, t('containerShowScripts')),
+          h('button', { type: 'button', className: `dsh-us-container-toggle${showAssets ? ' is-on' : ''}`, 'aria-pressed': showAssets, onClick: () => setShowAssets(value => !value) }, t('containerShowAssets')),
+          h('button', { type: 'button', className: `dsh-us-container-toggle${reverse ? ' is-on' : ''}`, 'aria-pressed': reverse, onClick: () => setReverse(value => !value) }, t('containerReverse')),
+          h('button', { type: 'button', className: `dsh-us-container-toggle${hideIsolated ? ' is-on' : ''}`, 'aria-pressed': hideIsolated, onClick: () => setHideIsolated(value => !value) }, t('containerHideIsolated')),
+          graphLevel === 'focus' ? h('div', { className: 'dsh-us-hop-switch' },
+            h('button', { type: 'button', className: hops === 1 ? 'is-active' : '', onClick: () => setHops(1) }, t('containerHops1')),
+            h('button', { type: 'button', className: hops === 2 ? 'is-active' : '', onClick: () => setHops(2) }, t('containerHops2'))) : null),
+        h('div', { className: 'dsh-us-graph-breadcrumb' },
+          h('button', { type: 'button', onClick: () => { setGraphLevel('aggregate'); setGroupId(null); setSelectedId(null) } }, t('containerAllGroups')),
+          activeGroup ? h('span', null, '›') : null,
+          activeGroup ? h('button', { type: 'button', onClick: () => { setGraphLevel('objects'); setSelectedId(null) } }, activeGroup.name) : null,
+          selectedNode ? h('span', null, '›') : null,
+          selectedNode ? h('span', { className: 'is-current' }, selectedNode.name) : null))
+
+      const renderGraph = () => {
+        const nodeById = new Map(graph.nodes.map(node => [node.id, node]))
+        const nodeRadius = (node) => node.kind === 'group'
+          ? Math.min(42, 20 + Math.sqrt(node.count || 1) * 4)
+          : node.kind === 'script' || node.kind === 'asset'
+            ? 15
+            : Math.min(28, 12 + Math.sqrt(node.degree || 1) * 3)
+        const edgePath = (edge) => {
+          const source = positions.get(edge.source)
+          const target = positions.get(edge.target)
+          if (!source || !target) return ''
+          const sourceNode = nodeById.get(edge.source)
+          const targetNode = nodeById.get(edge.target)
+          const sourceRadius = sourceNode ? nodeRadius(sourceNode) : 10
+          const targetRadius = targetNode ? nodeRadius(targetNode) : 10
+          const dx = target.x - source.x
+          const dy = target.y - source.y
+          const distance = Math.max(1, Math.sqrt(dx * dx + dy * dy))
+          const ux = dx / distance
+          const uy = dy / distance
+          const startX = source.x + ux * sourceRadius
+          const startY = source.y + uy * sourceRadius
+          const endX = target.x - ux * (targetRadius + 7)
+          const endY = target.y - uy * (targetRadius + 7)
+          const curve = Math.min(60, distance * 0.18)
+          const mx = (startX + endX) / 2 - uy * curve
+          const my = (startY + endY) / 2 + ux * curve
+          return `M ${startX} ${startY} Q ${mx} ${my} ${endX} ${endY}`
+        }
+        const nodeLabelVisible = (node) => graph.nodes.length <= 26 || node.id === selectedId || hoverNode === node.id || node.kind !== 'object' || node.degree >= 8
+        return h('div', { className: 'dsh-us-graph-canvas' },
+          h('svg', {
+            className: 'dsh-us-graph-svg',
+            viewBox: '0 0 1000 640',
+            role: 'img',
+            'aria-label': t('containerGraph'),
+          },
+          h('defs', null,
+            h('marker', { id: 'dsh-us-graph-arrow', viewBox: '0 0 10 10', refX: '8', refY: '5', markerWidth: '6', markerHeight: '6', orient: 'auto-start-reverse' },
+              h('path', { d: 'M 0 0 L 10 5 L 0 10 z', fill: 'var(--dsw-alias-label-tertiary)' })),
+            h('pattern', { id: 'dsh-us-graph-dots', width: '24', height: '24', patternUnits: 'userSpaceOnUse' },
+              h('circle', { cx: '1', cy: '1', r: '1', fill: 'var(--dsw-alias-border-l1)' }))),
+          h('rect', { x: 0, y: 0, width: 1000, height: 640, fill: 'url(#dsh-us-graph-dots)' }),
+          graph.edges.map(edge => {
+            const source = nodeById.get(edge.source)
+            const color = edge.kind === 'uses'
+              ? (source?.color || CONTAINER_COLORS[1])
+              : edge.kind === 'asset'
+                ? 'var(--dsw-alias-state-business-primary)'
+                : (source?.color || 'var(--dsw-alias-brand-primary)')
+            const active = hoverEdge === edge.id
+            return h('path', {
+              key: edge.id,
+              d: edgePath(edge),
+              fill: 'none',
+              stroke: color,
+              strokeWidth: active ? 3 : edge.kind === 'uses' ? 1.2 : 1.7,
+              strokeDasharray: edge.kind === 'uses' ? '5 5' : undefined,
+              opacity: hoverNode && edge.source !== hoverNode && edge.target !== hoverNode ? 0.18 : 0.68,
+              markerEnd: 'url(#dsh-us-graph-arrow)',
+              onMouseEnter: () => setHoverEdge(edge.id),
+              onMouseLeave: () => setHoverEdge(null),
+              style: { cursor: 'pointer' },
+            },
+            h('title', null, `${source?.label || edge.source} → ${nodeById.get(edge.target)?.label || edge.target}${edge.count > 1 ? ` ×${edge.count}` : ''}`))
+          }),
+          graph.nodes.map(node => {
+            const position = positions.get(node.id)
+            if (!position) return null
+            const radius = nodeRadius(node)
+            const isSelected = node.id === selectedId
+            const isHovered = node.id === hoverNode
+            const opacity = hoverNode && !isHovered && !graph.edges.some(edge => (edge.source === hoverNode && edge.target === node.id) || (edge.target === hoverNode && edge.source === node.id)) ? 0.3 : 1
+            const interactive = node.kind === 'object' || node.kind === 'group'
+            const common = {
+              key: node.id,
+              className: 'dsh-us-graph-node',
+              transform: `translate(${position.x} ${position.y})`,
+              opacity,
+              tabIndex: interactive ? 0 : -1,
+              role: interactive ? 'button' : undefined,
+              'aria-label': `${node.kind === 'group' ? t('containerGroupNode') : t('containerObjectNode')}: ${node.label}`,
+              style: { cursor: interactive ? 'pointer' : 'default' },
+              onMouseEnter: () => setHoverNode(node.id),
+              onMouseLeave: () => setHoverNode(null),
+              onClick: () => {
+                if (node.kind === 'group') openGroup(node.groupId)
+                else if (node.kind === 'object') {
+                  setSelectedId(node.id)
+                  setGraphLevel('focus')
+                }
+              },
+              onKeyDown: (event) => {
+                if (event.key !== 'Enter' && event.key !== ' ') return
+                event.preventDefault()
+                if (node.kind === 'group') openGroup(node.groupId)
+                else if (node.kind === 'object') {
+                  setSelectedId(node.id)
+                  setGraphLevel('focus')
+                }
+              },
+            }
+            const shape = node.kind === 'group'
+              ? h('rect', { x: -radius - 14, y: -radius * 0.62, width: (radius + 14) * 2, height: radius * 1.24, rx: 12, fill: 'var(--dsw-alias-bg-layer-1)', stroke: node.color, strokeWidth: isSelected ? 3 : 1.5 })
+              : node.kind === 'script'
+                ? h('polygon', { points: `0,${-radius} ${radius},0 0,${radius} ${-radius},0`, fill: 'var(--dsw-alias-bg-layer-1)', stroke: node.color, strokeWidth: isHovered ? 3 : 2 })
+                : node.kind === 'asset'
+                  ? h('rect', { x: -radius, y: -radius, width: radius * 2, height: radius * 2, rx: 5, fill: 'var(--dsw-alias-bg-layer-1)', stroke: node.color, strokeWidth: isHovered ? 3 : 2 })
+                  : h('circle', { r: radius, fill: isSelected ? 'var(--dsw-alias-brand-primary)' : 'var(--dsw-alias-bg-layer-1)', stroke: node.color, strokeWidth: isSelected ? 3 : 2 })
+            return h('g', common,
+              isSelected ? h('circle', { r: radius + 7, fill: 'none', stroke: 'var(--dsw-alias-brand-primary)', strokeWidth: 1.2, opacity: 0.55 }) : null,
+              shape,
+              node.kind === 'group' ? h('text', { y: -2, textAnchor: 'middle', className: 'dsh-us-graph-count' }, node.count) : null,
+              node.kind === 'group' ? h('text', { y: 14, textAnchor: 'middle', className: 'dsh-us-graph-sub' }, `${node.components} ${t('components')}`) : null,
+              node.kind === 'object' ? h('circle', { cx: -radius * 0.55, cy: -radius * 0.55, r: 3, fill: node.color }) : null,
+              nodeLabelVisible(node) ? h('text', { y: radius + 15, textAnchor: 'middle', className: 'dsh-us-graph-label' }, node.label) : null,
+              node.kind === 'script' || node.kind === 'asset' ? h('title', null, `${node.kind === 'script' ? t('containerScriptNode') : t('containerAssetNode')}: ${node.label}`) : null)
+          })))
+      }
+
+      const renderInspector = () => {
+        if (!selectedNode) {
+          return h('aside', { className: 'dsh-us-container-inspector is-empty' },
+            h(Icon, { name: 'network', size: 20 }),
+            h('p', null, t('containerSelectHint')))
+        }
+        const outgoing = model.edges.filter(edge => edge.source === selectedNode.id)
+        const incoming = model.edges.filter(edge => edge.target === selectedNode.id)
+        const referenceRows = (edges, reverseRows) => edges.length === 0
+          ? h('div', { className: 'dsh-us-container-empty-row' }, t('containerNoRefs'))
+          : edges.map(edge => {
+            const target = reverseRows ? model.nodes.find(node => node.id === edge.source) : model.nodes.find(node => node.id === edge.target)
+            return h('div', { className: 'dsh-us-container-ref', key: `${reverseRows ? 'in' : 'out'}-${edge.id}` },
+              h('span', { className: 'dsh-us-container-ref-name' }, edge.properties?.[0]?.property || t('reference')),
+              h('span', { className: 'dsh-us-container-ref-target' }, target?.path || target?.name || edge.target, edge.count > 1 ? ` ×${edge.count}` : ''))
+          })
+        return h('aside', { className: 'dsh-us-container-inspector' },
+          h('div', { className: 'dsh-us-container-inspector-head' },
+            h('div', null,
+              h('div', { className: 'dsh-us-container-inspector-eyebrow' }, t('containerCurrent')),
+              h('h2', null, selectedNode.name),
+              h('div', { className: 'dsh-us-container-path', title: selectedNode.path }, selectedNode.path)),
+            h('button', { type: 'button', className: 'dsh-us-icon-btn', title: t('close'), 'aria-label': t('close'), onClick: () => setSelectedId(null) }, h(Icon, { name: 'close', size: 15 }))),
+          h('div', { className: 'dsh-us-container-chips' },
+            h(Tag, null, `${selectedNode.componentCount} ${t('components')}`),
+            h(Tag, null, `${selectedNode.outDegree} ${t('references')}`),
+            h(Tag, null, `${selectedNode.scriptGuids.length} ${t('scripts')}`)),
+          h(Button, { variant: 'primary', size: 'small', icon: 'network', onClick: () => openFocus(selectedNode.id) }, t('containerOpenGraph')),
+          h('div', { className: 'dsh-us-container-section' },
+            h('h3', null, t('components')),
+            selectedNode.components.length === 0
+              ? h('div', { className: 'dsh-us-container-empty-row' }, t('containerNoComponents'))
+              : selectedNode.components.map((component, index) => h('div', { className: 'dsh-us-container-component', key: `${component.globalId || component.type}-${index}` },
+                h('span', { className: 'dsh-us-container-component-name' }, component.type || t('unknown')),
+                component.scriptGuid ? h('code', null, component.scriptGuid.slice(0, 10)) : null))),
+          h('div', { className: 'dsh-us-container-section' },
+            h('h3', null, t('containerOutgoing')),
+            referenceRows(outgoing, false)),
+          h('div', { className: 'dsh-us-container-section' },
+            h('h3', null, t('containerIncoming')),
+            referenceRows(incoming, true)),
+          selectedNode.scriptGuids.length > 0 ? h('div', { className: 'dsh-us-container-section' },
+            h('h3', null, t('scripts')),
+            selectedNode.scriptGuids.map(guid => {
+              const usage = model.scriptUsage.find(item => item.guid === guid)
+              return h('div', { className: 'dsh-us-container-script', key: guid },
+                h('span', null, usage?.label || guid.slice(0, 12)),
+                h('code', null, guid.slice(0, 12)))
+            })) : null)
+      }
+
+      const renderBody = () => {
+        if (checking && !status) {
+          return h('div', { className: 'dsh-us-container-loading' }, h('span', { className: 'dsh-us-spin' }, h(Icon, { name: 'refresh', size: 16 })), t('containerLoading'))
+        }
+        if (!online) {
+          return h('section', { className: 'dsh-us-container-offline' },
+            h('div', { className: 'dsh-us-container-offline-icon' }, h(Icon, { name: 'network', size: 24 })),
+            h('h2', null, t('offlineTitle')),
+            h('p', null, t('offlineBody')),
+            h('div', { className: 'dsh-us-container-actions' },
+              h(Button, { variant: 'primary', icon: 'refresh', onClick: refresh, loading: checking }, t('retry'))),
+            error ? h('details', { className: 'dsh-us-diag-details' }, h('summary', null, t('diagnostics')), h('p', null, error)) : null)
+        }
+        if (!current) {
+          return h(EmptyState, {
+            icon: 'archive',
+            title: t('containerNoCurrent'),
+            body: t('containerNoCurrentBody'),
+            action: h('div', { className: 'dsh-us-container-actions' },
+              h(Button, { variant: 'primary', icon: 'save', onClick: saveCurrent, loading: checking }, t('saveCurrent')),
+              h(Button, { icon: 'refresh', onClick: refresh }, t('containerRefresh'))),
+          })
+        }
+        if (checking && !detail) {
+          return h('div', { className: 'dsh-us-container-loading' }, h('span', { className: 'dsh-us-spin' }, h(Icon, { name: 'refresh', size: 16 })), t('containerLoading'))
+        }
+        if (!detail) {
+          return h(EmptyState, { icon: 'warning', title: t('errorTitle'), body: error || t('offlineHint'), action: h(Button, { icon: 'refresh', onClick: refresh }, t('retry')) })
+        }
+        return h('div', null,
+          renderStats(),
+          renderToolbar(),
+          mode === 'grid'
+            ? renderGrid()
+            : h('div', null,
+              renderGraphControls(),
+              h('div', { className: 'dsh-us-container-graph-layout' },
+                h('div', { className: 'dsh-us-container-graph-main' }, renderGraph()),
+                renderInspector())))
+      }
+
+      return h('div', { className: 'dsh-us-page dsh-us-container-page' },
+        h('style', null, STYLE),
+        h('div', { className: 'dsh-us-shell' },
+          h('div', { className: 'dsh-us-header' },
+            h('div', { className: 'dsh-us-heading' },
+              h('div', { className: 'dsh-us-eyebrow' }, h(Icon, { name: 'network', size: 12 }), 'CONTAINER'),
+              h('h1', { className: 'dsh-us-title' }, t('containerTitle')),
+              h('div', { className: 'dsh-us-sub' }, t('containerSubtitle'),
+                current ? ` · ${current.sceneName || current.scenePath || t('unknown')} · ${formatDate(current.updatedAt || current.createdAt)}` : '')),
+            h('div', { className: 'dsh-us-header-tools' },
+              h(Button, { icon: 'refresh', onClick: refresh, loading: checking }, t('refresh')),
+              h('span', { className: `dsh-us-status${online ? '' : ' is-offline'}` },
+                h('span', { className: 'dsh-us-dot' }), online ? t('connected') : t('offline')))),
+          renderBody()))
+    }
+
+    /**
+     * Sidebar icon for the container entry.
+     * @param {{size?: number}} props - requested icon edge.
+     * @returns {any} icon element.
+     */
+    function ContainerIcon({ size }) {
+      return h(Icon, { name: 'network', size: size || 18 })
+    }
+
     function PanelIcon({ size }) {
       return h(Icon, { name: 'cube', size: size || 18 })
     }
@@ -1599,11 +3367,17 @@ window.__ModuleLoader__.load({
         ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'unity-snapshot: locale')
         const t = ctx.locale.bind(NS)
         const Page = (props) => h(UnitySnapshotPage, { ...props, t })
+        const ContainerPage = (props) => h(SnapshotContainerPage, { ...props, t })
         ctx.slots.inject('main', () => ctx.slots.register({
           name: 'main',
           key: PANEL_ID,
           locale: NS,
         }, Page))
+        ctx.slots.inject('main', () => ctx.slots.register({
+          name: 'main',
+          key: CONTAINER_PANEL_ID,
+          locale: NS,
+        }, ContainerPage))
         ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
           name: 'sidebar.panellist',
           id: PANEL_ID,
@@ -1611,6 +3385,13 @@ window.__ModuleLoader__.load({
           label: () => t('panel'),
           locale: NS,
         }, PanelIcon))
+        ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
+          name: 'sidebar.panellist',
+          id: CONTAINER_PANEL_ID,
+          order: 11,
+          label: () => t('containerPanel'),
+          locale: NS,
+        }, ContainerIcon))
       },
     }
   },

@@ -38,7 +38,7 @@ Copy-Item -LiteralPath 'D:\解谜游戏\dsh-unity-snapshot' -Destination 'D:\解
 ```json
 {
   "name": "dsh-unity-snapshot",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "Save, archive, and one-click restore Unity scene object parameters and object references.",
   "license": "MIT",
@@ -169,7 +169,7 @@ pnpm pack --pack-destination dist
 检查 tarball 内容：
 
 ```powershell
-tar -tzf dist\dsh-unity-snapshot-1.0.0.tgz
+tar -tzf dist\dsh-unity-snapshot-1.0.1.tgz
 ```
 
 至少应该包含：
@@ -189,7 +189,7 @@ package/unity/Packages/com.dsh.unity-snapshot/Editor/DSHBridge.cs
 在一个**临时 profile** 里安装 tarball，不要动你日常使用的 `desktop` profile：
 
 ```powershell
-dsh plugin --profile publish-test add .\dist\dsh-unity-snapshot-1.0.0.tgz
+dsh plugin --profile publish-test add .\dist\dsh-unity-snapshot-1.0.1.tgz
 dsh --profile publish-test web
 ```
 
@@ -236,7 +236,7 @@ npm view dsh-unity-snapshot version dist.tarball
 并实际下载 tarball 验证：
 
 ```powershell
-npm pack dsh-unity-snapshot@1.0.0
+npm pack dsh-unity-snapshot@1.0.1
 ```
 
 首次发布新包名时，npm 可能出现短暂的 `0.0.0-stage` 占位或 tarball 404；按社区经验，必要时对同一版本再发布一次，或等几分钟/触发镜像同步：
@@ -258,14 +258,14 @@ git commit -m "feat: Unity parameter snapshots for DSH"
 git branch -M main
 git remote add origin https://github.com/1BEE123/dsh-unity-snapshot.git
 git push -u origin main
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.0.1
+git push origin v1.0.1
 ```
 
 然后：
 
 - 仓库 **About** 里加 `dsh-plugin` topic。
-- 建 GitHub Release `v1.0.0`，上传 `dsh-unity-snapshot-1.0.0.tgz`（可选；npm 已发布就不是必需）。
+- 建 GitHub Release `v1.0.1`，上传 `dsh-unity-snapshot-1.0.1.tgz`（可选；npm 已发布就不是必需）。
 - 确认仓库根目录有 `package.json`、`cordis.patch.yml`、`index.js`、`client.js`、`unity/`。
 - 新仓库需要**至少 1 天**才能提交 awesome 列表。
 
